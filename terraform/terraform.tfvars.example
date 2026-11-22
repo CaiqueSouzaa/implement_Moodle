@@ -1,0 +1,25 @@
+# TODO: (aluno) copie este arquivo para terraform.tfvars (fora do git) e
+# preencha os valores. Nunca versione o terraform.tfvars real nem segredos.
+# Alternativa segura para segredos: variáveis de ambiente TF_VAR_<nome>,
+# ex.: TF_VAR_db_password (recomendada para db_password e moodle_password).
+
+# TODO: (aluno) região do Learn Lab; us-east-1 é o padrão.
+aws_region = "us-east-1"
+
+# TODO: (aluno) cole o conteúdo da chave pública OpenSSH (ssh-ed25519/rsa AAAA...).
+ec2_public_key = ""
+
+# TODO: (aluno) usuário do RDS (evite "admin", reservado no PostgreSQL).
+db_username = ""
+
+# TODO: (aluno) senha do RDS (mín. 8 caracteres); prefira TF_VAR_db_password.
+db_password = ""
+
+# TODO: (aluno) seu IP em /32 (ex.: 203.0.113.10/32); nunca 0.0.0.0/0.
+ssh_allowed_cidr = ""
+
+# TODO: (aluno) senha do administrador do Moodle; prefira TF_VAR_moodle_password.
+moodle_password = ""
+
+# TODO: (aluno) URL HTTPS do seu fork (repositório com docker/) a ser clonado pela EC2.
+repo_url = ""
