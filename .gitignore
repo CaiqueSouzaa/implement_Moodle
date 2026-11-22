@@ -73,6 +73,7 @@ web_modules/
 
 # Terraform — arquivos sensíveis e de estado
 *.tfvars
+!*.tfvars.example
 terraform.tfstate
 terraform.tfstate.backup
 
