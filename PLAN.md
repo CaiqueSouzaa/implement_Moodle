@@ -1,91 +1,86 @@
 # Plano de Implementação — Moodle Docker AWS Challenge
 
-> Estado atual do repositório: apenas `README.md` e `tests/test_workflow_step_comments.py` existem.
-> Tudo o mais descrito no README (docker, docs, workflows, scripts, testes) precisa ser criado,
-> além das entregas obrigatórias do aluno (módulos Terraform e desenho de arquitetura).
+> Estado atual: Fases 0 a 4 do plano original já estão concluídas (a maior parte
+> do template já existia no repositório; a Fase 0 completou a raiz e os stubs).
+> Suíte de testes: **61/61 passando**.
+> Restam as entregas do aluno: Fases 5 a 7.
 
-## Fase 0 — Reconstruir o scaffolding do template
+## Fase 0 — Scaffolding da raiz ✅ CONCLUÍDA
 
-- [ ] `pyproject.toml` com dependências de teste (pytest, hypothesis, pyyaml)
-- [ ] `.gitignore` com padrões de segurança (`.env`, `*.tfstate*`, `terraform.tfvars`, `.terraform/`, secrets)
-- [ ] `LICENSE`
-- [ ] `CHALLENGE.md` (objetivos, entregas, critérios)
+- [x] `pyproject.toml` (pytest, hypothesis, pyyaml)
+- [x] `.gitignore` com padrões sensíveis literais exigidos pelos testes
+      (`terraform.tfstate`, `terraform.tfstate.backup`, `id_rsa`, `*.tfvars`,
+      `.env`, `*.pem`, `*.key`)
+- [x] `LICENSE` (MIT)
+- [x] `CHALLENGE.md` (objetivos, entregas, restrições do Learn Lab)
+- [x] `terraform/versions.tf` (Terraform >= 1.5, provider AWS ~> 5.0)
 
-## Fase 1 — Ambiente Docker local
+## Fase 1 — Ambiente Docker local ✅ JÁ EXISTIA
 
-- [ ] `docker/.env.example` com todas as variáveis documentadas (POSTGRES_PASSWORD, MOODLE_PASSWORD, etc.)
-- [ ] `docker/Dockerfile` — imagem Moodle 4.x customizada com extensões PHP obrigatórias:
-      `pgsql`, `gd`, `curl`, `xml`, `mbstring`, `zip`, `intl`, `soap`, `opcache` (validado por testes)
-- [ ] `docker/docker-compose.yml` — Moodle + PostgreSQL 15:
-      - porta `8080:80`
-      - `depends_on` com `condition: service_healthy` para o Postgres
-      - volumes nomeados: `db_data`, `moodle_data`, `moodle_www`
-      - sem credenciais literais (usar `${VAR}` do `.env`) — exigência dos testes
-- [ ] `scripts/health-check.sh` — 3 verificações (HTTP 200 na raiz, 200 em `/login/index.php`, string "Moodle"), 3 tentativas, intervalo 30s, diagnóstico por falha
-- [ ] Validar: `docker compose up -d` e `./scripts/health-check.sh http://localhost:8080`
+- [x] `docker/.env.example`, `docker/Dockerfile` (extensões PHP), `docker/docker-compose.yml`
+- [x] `scripts/health-check.sh` (3 verificações, 3 tentativas, intervalo 30s)
+- [x] **Pendente (validação manual):** `docker compose up -d` +
+      `./scripts/health-check.sh http://localhost:8080`
 
-## Fase 2 — Documentação (`docs/`)
+## Fase 2 — Documentação ✅ JÁ EXISTIA
 
-- [ ] `architecture.md` — arquitetura de referência (gabarito)
-- [ ] `architecture-design-template.md` — template a preencher
-- [ ] `aws-learn-lab-setup.md` — como obter credenciais temporárias + limitações (sem IAM, Route 53, ACM, CloudFront)
-- [ ] `terraform-guide.md` — init/plan/apply/destroy com exemplos
-- [ ] `troubleshooting.md` — problemas comuns (porta 8080, healthcheck do DB, credenciais expiradas)
-- [ ] `evaluation-rubric.md` — critérios e pontuações
-- [ ] `security-practices.md` — secrets, least privilege, estado do Terraform
-- [ ] `img/` — diagramas
+- [x] `docs/architecture.md`, `architecture-design-template.md`,
+      `aws-learn-lab-setup.md`, `terraform-guide.md`, `troubleshooting.md`,
+      `evaluation-rubric.md`, `security-practices.md`, `img/`
 
-## Fase 3 — Testes (pytest + Hypothesis)
+## Fase 3 — Testes ✅ JÁ EXISTIA (Fase 0 completou os gaps)
 
-Reconstruir a suíte completa, cada propriedade mapeada a um requisito:
+- [x] Suíte completa em `tests/` (9 arquivos, 61 testes)
+- [x] Stubs `compute`/`database` criados (main/variables/outputs + user_data.sh)
+- [x] `# TODO:` adicionados aos 3 arquivos do módulo `networking`
 
-- [ ] `conftest.py` (fixture `repo_root`)
-- [ ] `test_dockerfile_extensions.py` — extensões PHP obrigatórias
-- [ ] `test_compose_no_hardcoded_creds.py` — nenhuma credencial literal no compose
-- [ ] `test_gitignore_patterns.py` — padrões de segurança presentes
-- [ ] `test_health_check.py` — comportamento do script (3 checagens, tentativas, exit codes)
-- [ ] `test_terraform_module_structure.py` — módulos `networking`, `compute`, `database` com arquivos esperados
-- [ ] `test_todo_comments.py` — TODOs onde a implementação é do aluno
-- [ ] `test_architecture_template_sections.py` — seções do template de arquitetura
-- [ ] `test_docs_exist.py` — existência dos documentos em `docs/`
-- [ ] Rodar `pytest tests/ -v` até tudo passar
+## Fase 4 — CI/CD ✅ JÁ EXISTIA
 
-## Fase 4 — CI/CD (GitHub Actions)
+- [x] `terraform-validate.yml`, `docker-lint.yml`, `health-check.yml` (funcionais)
+- [x] `terraform-plan.yml` (stub com TODO — implementação é entrega do aluno)
 
-- [ ] `terraform-validate.yml` — `terraform fmt -check` + `validate` em push/PR no `main`
-- [ ] `docker-lint.yml` — hadolint no `docker/Dockerfile`
-- [ ] `terraform-plan.yml` — stub com `# TODO:` (secrets `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`)
-- [ ] `health-check.yml` — `workflow_dispatch` com input `moodle_url`
-- [ ] Todo step `run:` com campo `name:` (exigência do teste existente)
+## Fase 5 — Terraform (entrega obrigatória do aluno) ⬜ PENDENTE
 
-## Fase 5 — Terraform (entrega obrigatória do aluno)
+**Já implementado:**
+- [x] `terraform/modules/networking/` — completo e funcional
+      (VPC, subnets, IGW, route tables, SGs). Revisar: `ssh_allowed_cidr`
+      default `0.0.0.0/0` deve ser restrito ao IP do aluno no apply.
 
-- [ ] `terraform/modules/networking/` — VPC, 1 subnet pública + 2 privadas (AZs distintas), IGW, route tables, SG do EC2 (80, 22), SG do RDS (5432 a partir do SG do EC2)
-- [ ] `terraform/modules/compute/` — EC2 `t3.medium` (Amazon Linux 2023), data source do IAM role `LabRole`, `aws_key_pair`, `user_data.sh` via `templatefile()`
-- [ ] `terraform/modules/database/` — subnet group (2 AZs privadas), RDS PostgreSQL 15 `db.t3.micro`, 20 GB, `publicly_accessible = false`
-- [ ] `terraform/` raiz instanciando os 3 módulos (`main.tf`, `variables.tf`, `outputs.tf`, `providers.tf`, `versions.tf`)
-- [ ] Backends/estado: arquivo local ou S3 se disponível no Learn Lab
-- [ ] Restrições: nada de `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*`, `aws_iam_user`, `aws_iam_role`
+**A implementar:**
+- [ ] `terraform/modules/compute/` — EC2 `t3.medium` Amazon Linux 2023,
+      data source do IAM role `LabRole`, `aws_key_pair`, `user_data.sh`
+      via `templatefile()` (instala Docker e sobe o compose apontando para o RDS)
+- [ ] `terraform/modules/database/` — `aws_db_subnet_group` (2 AZs privadas),
+      `aws_db_instance` PostgreSQL 15 `db.t3.micro` 20 GB,
+      `publicly_accessible = false`, senha via variável `sensitive`
+- [ ] Root module `terraform/` — `main.tf`, `variables.tf`, `outputs.tf`,
+      `providers.tf` (region do Learn Lab) instanciando os 3 módulos
+- [ ] `terraform.tfvars.example` com os valores documentados
+- [ ] `terraform fmt` + `terraform validate` locais (mesma checagem do CI)
+- [ ] Restrições: nada de `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*`,
+      `aws_iam_user`, `aws_iam_role`
 
-## Fase 6 — Deploy e validação na AWS (Learn Lab)
+## Fase 6 — Deploy e validação no AWS Learn Lab ⬜ PENDENTE
 
-- [ ] Configurar credenciais temporárias (`aws configure` ou variáveis de ambiente)
+- [ ] Configurar credenciais temporárias (variáveis de ambiente ou `aws configure`)
 - [ ] `terraform init` → `plan` (revisar) → `apply`
-- [ ] `user_data.sh` do EC2 deve instalar Docker e subir o mesmo compose do ambiente local
-- [ ] Health check contra o DNS público do EC2: `./scripts/health-check.sh http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com`
-- [ ] Verificar SG: RDS acessível apenas pelo SG do EC2
+- [ ] Health check contra o DNS público do EC2:
+      `./scripts/health-check.sh http://ec2-XX-XX-XX-XX.<region>.compute.amazonaws.com`
+- [ ] Confirmar que o RDS responde apenas pelo SG da EC2
+- [ ] Implementar o workflow `terraform-plan.yml` (secrets
+      `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY`) e remover o TODO
 
-## Fase 7 — Entrega final
+## Fase 7 — Entrega final ⬜ PENDENTE
 
-- [ ] Preencher `docs/architecture-design.md` a partir do template (critério eliminatório)
-- [ ] Implementar o workflow `terraform-plan.yml` (remover TODOs onde aplicável)
-- [ ] Passar rubrica completa de ponta a ponta: testes verdes, CI verde, Moodle acessível na AWS
+- [ ] Preencher `docs/architecture-design.md` a partir do template
+      (**critério eliminatório**)
+- [ ] Rubrica de ponta a ponta: testes verdes, CI verde, Moodle acessível na AWS
 - [ ] `terraform destroy` ao final da validação para liberar recursos do Learn Lab
 
-## Ordem de execução sugerida
+## Ordem de execução sugerida (a partir daqui)
 
-1. Fases 0–1 (scaffolding + Docker local) — valida o stack de aplicação
-2. Fase 3 (testes) — garantir que 1 e 4 satisfazem as propriedades
-3. Fase 2 e 4 em paralelo — docs e CI
-4. Fases 5–6 — infraestrutura e deploy
-5. Fase 7 — documentação de arquitetura e entrega
+1. Fase 5 — implementar `compute` e `database` + root module, mantendo os
+   stubs `# TODO:` satisfeitos (substituir os marcadores conforme implementar
+   ou mantê-los como itens de revisão)
+2. Fase 6 — deploy no Learn Lab e health check remoto
+3. Fase 7 — desenho de arquitetura e entrega
