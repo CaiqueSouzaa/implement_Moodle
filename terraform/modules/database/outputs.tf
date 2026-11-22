@@ -21,6 +21,7 @@ output "db_name" {
 }
 
 output "db_username" {
-  description = "Usuário de acesso ao banco (o nome de usuário não é secreto; a senha nunca é exposta)."
+  description = "Usuário de acesso ao banco (sensível, como a variável de origem; a senha nunca é exposta)."
   value       = aws_db_instance.this.username
+  sensitive   = true
 }

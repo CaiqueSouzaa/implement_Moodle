@@ -1,5 +1,6 @@
-# TODO: (aluno) revise os defaults e informe a senha via terraform.tfvars
-# (arquivo ignorado pelo .gitignore) ou variável de ambiente TF_VAR_db_password.
+# TODO: (aluno) revise os defaults e informe usuário e senha via terraform.tfvars
+# (arquivo ignorado pelo .gitignore) ou pelas variáveis de ambiente
+# TF_VAR_db_username e TF_VAR_db_password.
 variable "project_name" {
   description = "Prefixo usado no nome e nas tags dos recursos do banco."
   type        = string
@@ -28,9 +29,9 @@ variable "db_name" {
 }
 
 variable "db_username" {
-  description = "Usuário de acesso ao banco (deve casar com MOODLE_DATABASE_USER do compose)."
+  description = "Usuário de acesso ao banco (deve casar com MOODLE_DATABASE_USER do compose). Informe via TF_VAR_db_username ou terraform.tfvars (fora do git)."
   type        = string
-  default     = "moodle"
+  sensitive   = true
 }
 
 variable "db_password" {

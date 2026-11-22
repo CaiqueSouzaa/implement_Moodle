@@ -28,9 +28,9 @@ resource "aws_db_instance" "this" {
   engine_version = var.engine_version
 
   # Classe e armazenamento exigidos pelo desafio
-  instance_class      = var.instance_class
-  allocated_storage   = var.allocated_storage
-  storage_type        = "gp2"
+  instance_class        = var.instance_class
+  allocated_storage     = var.allocated_storage
+  storage_type          = "gp2"
   max_allocated_storage = 0
 
   # Credenciais — nunca literais; a senha chega como variável sensitive
