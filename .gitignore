@@ -81,9 +81,9 @@ terraform.tfstate.backup
 *.key
 id_rsa
 
-# Terraform — diretórios de trabalho e lock (gerados pelo terraform init)
+# Terraform — diretórios de trabalho (gerados pelo terraform init)
+# O .terraform.lock.hcl NÃO é ignorado: deve ser versionado para fixar o provider.
 .terraform/
-.terraform.lock.hcl
 crash.log
 crash.*.log
 override.tf
