@@ -81,6 +81,18 @@ terraform.tfstate.backup
 *.key
 id_rsa
 
+# Terraform — diretórios de trabalho e lock (gerados pelo terraform init)
+.terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
 # Python / pytest artifacts
 __pycache__/
 *.pyc
