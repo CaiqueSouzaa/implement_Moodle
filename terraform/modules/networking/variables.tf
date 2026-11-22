@@ -1,3 +1,4 @@
+# TODO: (aluno) revise os defaults abaixo (CIDRs e AZs) antes do apply.
 variable "project_name" {
   description = "Prefixo usado no nome e nas tags dos recursos de rede."
   type        = string
@@ -39,6 +40,8 @@ variable "availability_zones" {
 }
 
 variable "ssh_allowed_cidr" {
+  # TODO: (aluno) restrinja ao seu IP antes do apply (ex.: 203.0.113.10/32);
+  # o default 0.0.0.0/0 expõe a porta 22 para a Internet inteira.
   description = "CIDR autorizado para acesso SSH à EC2. AVISO DE SEGURANÇA: o valor padrão 0.0.0.0/0 permite SSH de qualquer origem; restrinja ao seu IP (ex.: 203.0.113.10/32)."
   type        = string
   default     = "0.0.0.0/0"

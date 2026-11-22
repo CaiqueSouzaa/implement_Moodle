@@ -1,3 +1,5 @@
+# TODO: (aluno) exponha aqui apenas as saídas realmente consumidas pelo root
+# module e documente cada uma no docs/architecture-design.md.
 output "vpc_id" {
   description = "ID da VPC."
   value       = aws_vpc.this.id

@@ -1,7 +1,8 @@
 # -----------------------------------------------------------------------------
 # VPC
 # -----------------------------------------------------------------------------
-
+# TODO: (aluno) revise o CIDR da VPC e o cidr_block abaixo conforme o desenho
+# de rede do seu docs/architecture-design.md antes do apply.
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
