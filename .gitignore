@@ -84,6 +84,9 @@ id_rsa
 # Terraform — diretórios de trabalho (gerados pelo terraform init)
 # O .terraform.lock.hcl NÃO é ignorado: deve ser versionado para fixar o provider.
 .terraform/
+# Plano binário do terraform plan -out: guarda valores sensíveis em texto puro
+tfplan
+*.tfplan
 crash.log
 crash.*.log
 override.tf
