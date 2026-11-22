@@ -1,9 +1,10 @@
 # Plano de Implementação — Moodle Docker AWS Challenge
 
-> Estado atual: Fases 0 a 4 do plano original já estão concluídas (a maior parte
-> do template já existia no repositório; a Fase 0 completou a raiz e os stubs).
-> Suíte de testes: **61/61 passando**.
-> Restam as entregas do aluno: Fases 5 a 7.
+> Estado atual: Fases 0 a 4 do plano original concluídas (a maior parte do
+> template já existia; a Fase 0 completou a raiz e os stubs). Suíte de testes:
+> **61/61 passando**. Fase 5 em andamento: módulos `networking` e `database`
+> implementados e validados; falta o módulo `compute` e o root module.
+> Restam as entregas do aluno: Fases 5 (parcial) a 7.
 
 ## Fase 0 — Scaffolding da raiz ✅ CONCLUÍDA
 
@@ -47,16 +48,21 @@
       default `0.0.0.0/0` deve ser restrito ao IP do aluno no apply.
 
 **A implementar:**
+- [x] `terraform/modules/database/` — CONCLUÍDO (commit `8f92c5c`):
+      `aws_db_subnet_group` (2 AZs privadas, validação de 2 IDs distintos),
+      `aws_db_instance` PostgreSQL 15 `db.t3.micro` 20 GB gp2,
+      `publicly_accessible = false`, senha via variável `sensitive`
+      (validada com `terraform init` + `validate` reais)
 - [ ] `terraform/modules/compute/` — EC2 `t3.medium` Amazon Linux 2023,
       data source do IAM role `LabRole`, `aws_key_pair`, `user_data.sh`
-      via `templatefile()` (instala Docker e sobe o compose apontando para o RDS)
-- [ ] `terraform/modules/database/` — `aws_db_subnet_group` (2 AZs privadas),
-      `aws_db_instance` PostgreSQL 15 `db.t3.micro` 20 GB,
-      `publicly_accessible = false`, senha via variável `sensitive`
+      via `templatefile()` (instala Docker e sobe o compose apontando para o
+      RDS — consumir `db_address`/`db_port` do módulo database)
 - [ ] Root module `terraform/` — `main.tf`, `variables.tf`, `outputs.tf`,
       `providers.tf` (region do Learn Lab) instanciando os 3 módulos
 - [ ] `terraform.tfvars.example` com os valores documentados
+      (incluindo `db_password` via TF_VAR, sem valor real)
 - [ ] `terraform fmt` + `terraform validate` locais (mesma checagem do CI)
+      — já praticado no módulo database; repetir no root module
 - [ ] Restrições: nada de `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*`,
       `aws_iam_user`, `aws_iam_role`
 
@@ -79,8 +85,7 @@
 
 ## Ordem de execução sugerida (a partir daqui)
 
-1. Fase 5 — implementar `compute` e `database` + root module, mantendo os
-   stubs `# TODO:` satisfeitos (substituir os marcadores conforme implementar
-   ou mantê-los como itens de revisão)
+1. Fase 5 — implementar o módulo `compute` (último módulo pendente) e depois o
+   root module que instancia networking + compute + database
 2. Fase 6 — deploy no Learn Lab e health check remoto
 3. Fase 7 — desenho de arquitetura e entrega
