@@ -31,7 +31,7 @@ variable "root_volume_size" {
 variable "iam_instance_profile_name" {
   description = "Nome do instance profile pré-existente do Learn Lab. Não crie recursos IAM."
   type        = string
-  default     = "LabRole"
+  default     = "LabInstanceProfile"
 }
 
 # --- Critério 9.3: chave pública como conteúdo, sensitive, sem default -------
