@@ -121,11 +121,15 @@ docker compose -f docker-compose.prod.yml -p moodle up -d --build
 # O pedido vai para localhost, mas com Host igual ao do MOODLE_WWWROOT: com
 # Host: localhost o Moodle responde 303 para o wwwroot e o formulario nunca
 # aparece (o laco esgotaria os 20 min com o Moodle no ar).
+# O corpo vai para um arquivo antes do grep: com pipefail, `curl | grep -q`
+# falha com o login no ar, porque o grep sai no primeiro acerto e o curl
+# recebe SIGPIPE ("Failed writing body", codigo 23).
 HEALTH_URL="http://localhost/login/index.php"
 MOODLE_READY=0
 for i in $(seq 1 120); do
   # --max-time evita que um curl travado bloqueie a iteracao
-  if curl -fsS --max-time 8 -H "Host: $${PUBLIC_HOSTNAME}" "$${HEALTH_URL}" | grep -q 'name="username"'; then
+  if curl -fsS --max-time 8 -H "Host: $${PUBLIC_HOSTNAME}" -o /tmp/moodle-login.html "$${HEALTH_URL}" &&
+     grep -q 'name="username"' /tmp/moodle-login.html; then
     echo "Moodle instalado e respondendo em $${HEALTH_URL} (tentativa $${i})"
     MOODLE_READY=1
     break
