@@ -3,6 +3,11 @@
 > Levantamento feito em 02/12/2026 a partir do branch `feature/terraform-aws`
 > (commit `67013a5`). Nenhum código foi alterado durante o teste: apenas as
 > variáveis de ambiente (`docker/.env` e `TF_VAR_*`).
+>
+> **Atualização em 07/12/2026:** as correções foram feitas no branch
+> `fix/entrega-final-continuacao`; cada item resolvido cita o commit. O item 8
+> depende do aluno (secrets no GitHub) e o aceite na AWS dos itens 1 a 3
+> depende do deploy assistido.
 
 ## Como foi testado
 
@@ -25,7 +30,7 @@
 
 ## 🔴 Prioridade 1 — Bloqueiam o Moodle na AWS
 
-### - [ ] 1. `user_data.sh` não instala o buildx e o build da imagem aborta
+### - [x] 1. `user_data.sh` não instala o buildx e o build da imagem aborta
 
 - **Onde:** `terraform/modules/compute/user_data.sh:18`
 - **Problema:** o script baixa o Docker Compose `latest` (v5.8.1 no teste), que
@@ -44,8 +49,9 @@
   Compose e do buildx (em vez de `latest`) para builds reproduzíveis.
 - **Aceite:** `cloud-init status` retorna `done` e `docker ps` mostra o
   contêiner `moodle` rodando na porta 80.
+- **Resolvido em:** `59f9a1b` — Compose v2.32.4 e buildx v0.17.0 fixos, buildx em `/usr/local/lib/docker/cli-plugins/`, URL conferida antes do download. Aceite na AWS (cloud-init `done`) pendente do deploy assistido (tarefa 12 da spec).
 
-### - [ ] 2. A EC2 clona o `main`, que não tem a extensão `pgsql`
+### - [x] 2. A EC2 clona o `main`, que não tem a extensão `pgsql`
 
 - **Onde:** `terraform/modules/compute/user_data.sh:26` (`git clone --depth 1 "${repo_url}"`)
 - **Problema:** o clone pega o branch padrão (`main`, commit `191263e`), cujo
@@ -61,8 +67,9 @@
 - **Correção sugerida:** fazer o merge deste trabalho no `main` **e/ou**
   adicionar uma variável `repo_branch` e usar `git clone -b "${repo_branch}"`.
 - **Aceite:** `php -m` dentro do contêiner da EC2 lista `pgsql`.
+- **Resolvido em:** `59f9a1b` — variável `repo_branch` (default `main`) e `git clone --depth 1 -b "${repo_branch}"`. O merge na `main` continua pendente de autorização. Aceite na AWS (cloud-init `done`) pendente do deploy assistido (tarefa 12 da spec).
 
-### - [ ] 3. A instalação do Moodle não é automatizada (variáveis `MOODLE_*` são ignoradas)
+### - [x] 3. A instalação do Moodle não é automatizada (variáveis `MOODLE_*` são ignoradas)
 
 - **Onde:** `docker/Dockerfile` (sem entrypoint), `docker/docker-compose.yml`,
   `terraform/modules/compute/user_data.sh` (passos 3 e 4)
@@ -82,12 +89,13 @@
   variável, ex.: `MOODLE_WWWROOT`).
 - **Aceite:** após `docker compose up -d` (local) e após o `terraform apply`
   (AWS), `/login/index.php` exibe o formulário de login sem passo manual.
+- **Resolvido em:** `bedf14a` (entrypoint que gera o `config.php` e roda `install_database.php`) e `59f9a1b` (`MOODLE_WWWROOT` via IMDSv2). Aceite local verificado em 07/12/2026: login em 179 s após `docker compose up -d`, sem passo manual, e sem reinstalação após `restart` e `down`/`up`. Aceite na AWS (cloud-init `done`) pendente do deploy assistido (tarefa 12 da spec).
 
 ---
 
 ## 🟠 Prioridade 2 — CI e confiabilidade da validação
 
-### - [ ] 4. `terraform fmt -check -recursive` falha (quebra o `terraform-validate.yml`)
+### - [x] 4. `terraform fmt -check -recursive` falha (quebra o `terraform-validate.yml`)
 
 - **Onde:** `terraform/modules/compute/main.tf:62` (alinhamento do `user_data` e
   do mapa do `templatefile`)
@@ -95,8 +103,9 @@
 - **Observação:** o `terraform-plan.yml:48` usa `fmt -check` **sem**
   `-recursive`, então não pega problemas nos módulos — alinhar com o
   `terraform-validate.yml`.
+- **Resolvido em:** `59f9a1b` (`terraform fmt` no módulo compute) e `62f87c9` (`terraform-plan.yml` com `fmt -check -recursive`).
 
-### - [ ] 5. hadolint retorna exit 1 (quebra o `docker-lint.yml`)
+### - [x] 5. hadolint retorna exit 1 (quebra o `docker-lint.yml`)
 
 - **Onde:** `docker/Dockerfile`
   - `:17` — **DL3008** (warning): pinar versões no `apt-get install`
@@ -104,8 +113,9 @@
 - **Correção:** pinar as versões dos pacotes apt **ou** criar um
   `.hadolint.yaml` com `ignored: [DL3008]` / `failure-threshold: warning`
   (justificando no comentário), e consolidar os `RUN` consecutivos.
+- **Resolvido em:** `bedf14a` — pragma `# hadolint ignore=DL3008` justificado (o CI lê o Dockerfile por stdin e ignora `.hadolint.yaml`) e `RUN` consolidados; hadolint exit 0.
 
-### - [ ] 6. `health-check.sh` dá falso positivo com o Moodle não instalado
+### - [x] 6. `health-check.sh` dá falso positivo com o Moodle não instalado
 
 - **Onde:** `scripts/health-check.sh:52-77` e `docker/Dockerfile:105-111`
 - **Problema:** com o Moodle no instalador (sem `config.php`), as 3 verificações
@@ -123,8 +133,9 @@
     `id="login"` no corpo de `/login/index.php`).
 - **Aceite:** o script retorna `exit 1` com o Moodle no instalador e `exit 0`
   apenas após a instalação.
+- **Resolvido em:** `37e88a0` (script rejeita `install.php` e exige `name="username"`) e `bedf14a` (`display_errors=Off`). Testado contra servidor HTTP local nos dois cenários.
 
-### - [ ] 7. Falha no bootstrap não é visível no `terraform apply`
+### - [x] 7. Falha no bootstrap não é visível no `terraform apply`
 
 - **Onde:** `terraform/modules/compute/user_data.sh:70-76`
 - **Problema:** o `apply` termina com sucesso mesmo com o `user_data` quebrado
@@ -133,6 +144,7 @@
 - **Correção sugerida:** ao fim do laço, sair com erro se não houver resposta, e
   documentar no `docs/deploy-runbook.md` a checagem de `cloud-init status` /
   `/var/log/cloud-init-output.log` (via SSH ou "Get system log").
+- **Resolvido em:** `59f9a1b` (espera de 20 min e `exit 1` no timeout) e `579bb1f` (runbook com `cloud-init status`, log e "Get system log").
 
 ### - [ ] 8. Secrets do `terraform-plan.yml` (não verificado)
 
@@ -146,7 +158,7 @@
 
 ## 🟡 Prioridade 3 — Ajustes e higiene
 
-### - [ ] 9. `docker-compose.yml` lê `.env.example` em vez de `.env`
+### - [x] 9. `docker-compose.yml` lê `.env.example` em vez de `.env`
 
 - **Onde:** `docker/docker-compose.yml:24` e `:60` (`env_file: - .env.example`)
 - **Problema:** se o aluno trocar as senhas no `.env` (como o README orienta),
@@ -159,8 +171,9 @@
   ```
 - **Correção:** trocar `env_file` para `.env` nos dois serviços (o teste
   `test_compose_no_hardcoded_creds.py` continua válido).
+- **Resolvido em:** `bedf14a` — `env_file` com `path: .env` e `required: false` nos dois serviços.
 
-### - [ ] 10. Nomes dos volumes trocados e código do Moodle em volume nomeado
+### - [x] 10. Nomes dos volumes trocados e código do Moodle em volume nomeado
 
 - **Onde:** `docker/docker-compose.yml:76-77` (e o compose gerado no
   `user_data.sh`)
@@ -170,8 +183,9 @@
   atualiza o código já copiado para o volume.
 - **Correção sugerida:** persistir apenas `/var/moodledata` (e o `config.php`,
   se gerado em runtime) e renomear os volumes de forma coerente.
+- **Resolvido em:** `bedf14a` (compose local) e `59f9a1b` (compose de produção): só `/var/moodledata` e `db_data` persistem; o código do Moodle fica na imagem.
 
-### - [ ] 11. Credenciais em texto puro no user data da EC2
+### - [x] 11. Credenciais em texto puro no user data da EC2
 
 - **Onde:** `terraform/modules/compute/main.tf` (`templatefile` com
   `db_password` e `moodle_password`)
@@ -179,16 +193,18 @@
   (`DescribeInstanceAttribute`) e no `terraform.tfstate`. Aceitável no Learn
   Lab, mas deve ser registrado em `docs/architecture-design.md` (seção
   Segurança) como limitação conhecida.
+- **Resolvido em:** `579bb1f` — limitação registrada na seção Segurança do `docs/architecture-design.md`, com mitigações e a recomendação de Secrets Manager/SSM.
 
-### - [ ] 12. Artefatos de plano versionados
+### - [x] 12. Artefatos de plano versionados
 
 - **Onde:** `plan_full.txt` (raiz, 22 KB) e `terraform/plan_full.txt` (vazio)
 - **Problema:** saída de `terraform plan` commitada. Verificado que não contém
   segredos (senha aparece como `(sensitive value)`), mas não deve ficar no repo.
 - **Correção:** remover os dois arquivos e adicionar `plan_full.txt` /
   `*.plan.txt` ao `.gitignore`.
+- **Resolvido em:** `3075ee2` — arquivos removidos; `.gitignore` cobre `plan_full.txt` e `*.plan.txt`.
 
-### - [ ] 13. Documentação cita o instance profile `LabRole`, que não existe
+### - [x] 13. Documentação cita o instance profile `LabRole`, que não existe
 
 - **Onde:** `docs/aws-learn-lab-setup.md:267`, `docs/security-practices.md:395`,
   `docs/terraform-guide.md:372`, `docs/troubleshooting.md:313` (e trechos do
@@ -199,6 +215,7 @@
   `data "aws_iam_instance_profile" { name = "LabRole" }` falham com
   `NoSuchEntity`.
 - **Correção:** atualizar os exemplos para `LabInstanceProfile`.
+- **Resolvido em:** `579bb1f` — documentos atualizados para `LabInstanceProfile` (role `LabRole`).
 
 ---
 
