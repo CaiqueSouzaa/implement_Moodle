@@ -73,6 +73,7 @@ web_modules/
 
 # Terraform — arquivos sensíveis e de estado
 *.tfvars
+!*.tfvars.example
 terraform.tfstate
 terraform.tfstate.backup
 
@@ -80,6 +81,21 @@ terraform.tfstate.backup
 *.pem
 *.key
 id_rsa
+
+# Terraform — diretórios de trabalho (gerados pelo terraform init)
+# O .terraform.lock.hcl NÃO é ignorado: deve ser versionado para fixar o provider.
+.terraform/
+# Plano binário do terraform plan -out: guarda valores sensíveis em texto puro
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
 
 # Python / pytest artifacts
 __pycache__/
@@ -164,3 +180,8 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Planos do terraform em texto (podem conter valores sensíveis)
+plan_full.txt
+**/plan_full.txt
+*.plan.txt

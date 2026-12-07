@@ -51,10 +51,23 @@ check_health() {
 
     # Verificação (a): HTTP 200 na URL raiz
     local http_root
-    http_root=$(curl -L -s -o /dev/null -w "%{http_code}" --max-time 10 "${URL}" || true)
+    http_root=$(curl -L -s -o /dev/null -w "%{http_code}" --max-time 10 "${URL}/" || true)
     if [[ "$http_root" != "200" ]]; then
         FAILED_CHECK="raiz"
         log_failure "Verificação (a) falhou: URL raiz retornou HTTP ${http_root} (esperado 200)"
+        return 1
+    fi
+
+    # Verificação (a2): a URL efetiva após redirects NÃO pode ser o instalador.
+    # Se a raiz redireciona para install.php (Moodle não instalado), o health
+    # check deve falhar — HTTP 200 do instalador não é um Moodle saudável.
+    local effective_url effective_path
+    effective_url=$(curl -L -s -o /dev/null -w "%{url_effective}" --max-time 10 "${URL}/" || true)
+    effective_path="${effective_url%%\?*}"
+    effective_path="${effective_path%%#*}"
+    if [[ "$effective_path" == *"/install.php" || "$effective_path" == *"/install.php/" ]]; then
+        FAILED_CHECK="instalador"
+        log_failure "Verificação (a2) falhou: URL raiz redireciona para o instalador (${effective_url}) — Moodle não está instalado"
         return 1
     fi
 
@@ -65,6 +78,14 @@ check_health() {
     if [[ "$http_login" != "200" ]]; then
         FAILED_CHECK="login"
         log_failure "Verificação (b) falhou: /login/index.php retornou HTTP ${http_login} (esperado 200)"
+        return 1
+    fi
+
+    # Verificação (b2): o corpo de /login/index.php deve conter o formulário
+    # real de login (campo name="username"). O instalador também responde 200.
+    if ! curl -fsS --max-time 10 "${URL}/login/index.php" 2>/dev/null | grep -q 'name="username'; then
+        FAILED_CHECK="login"
+        log_failure "Verificação (b2) falhou: /login/index.php não contém o campo name=\"username\" (login real ausente — instalador?)"
         return 1
     fi
 
@@ -109,6 +130,15 @@ show_diagnosis() {
             echo "  Sugestões:"
             echo "    $ docker compose logs moodle --tail=50"
             echo "    $ docker compose logs db --tail=20"
+            ;;
+        instalador)
+            echo "  Verificação falhou: raiz redireciona para o instalador (install.php)"
+            echo "  Possíveis causas:"
+            echo "    • O Moodle ainda não foi instalado/configurado."
+            echo "    • config.php ausente — o contêiner caiu no fluxo de instalação."
+            echo "  Sugestões:"
+            echo "    $ docker compose logs moodle --tail=50"
+            echo "    $ docker compose exec moodle ls /var/www/html/config.php"
             ;;
         conteudo)
             echo "  Verificação falhou: conteúdo HTML não contém 'Moodle'"

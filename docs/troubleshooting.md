@@ -308,13 +308,13 @@ AccessDenied: User is not authorized to perform: iam:CreateRole
 # Confirmar a identidade e role ativa
 aws sts get-caller-identity
 
-# Para instâncias EC2, use LabRole via data source em vez de criar uma IAM Role:
+# Para instâncias EC2, use o LabInstanceProfile via data source em vez de criar uma IAM Role:
 # data "aws_iam_instance_profile" "lab_role" {
-#   name = "LabRole"
+#   name = "LabInstanceProfile"
 # }
 
 # Remover qualquer bloco aws_iam_role, aws_iam_role_policy ou aws_iam_instance_profile
-# dos módulos Terraform. O LabRole já existe no ambiente.
+# dos módulos Terraform. O LabInstanceProfile (role LabRole) já existe no ambiente.
 
 # Serviços NÃO suportados no AWS Learn Lab:
 # - aws_route53_* → use DNS público do EC2

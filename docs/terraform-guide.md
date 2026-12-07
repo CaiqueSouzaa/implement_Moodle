@@ -363,13 +363,13 @@ terraform init -migrate-state
 
 O AWS Learn Lab (AWS Academy) usa um papel IAM chamado **`LabRole`** com permissões predefinidas. Isso impõe restrições importantes no Terraform.
 
-### LabRole — como usar corretamente
+### LabRole / LabInstanceProfile — como usar corretamente
 
-Você **não** cria o `LabRole` — ele já existe na conta. Referencie-o via data source:
+Você **não** cria o instance profile — ele já existe na conta. O instance profile chama-se `LabInstanceProfile` e carrega a role `LabRole`. Referencie-o via data source:
 
 ```hcl
 data "aws_iam_instance_profile" "lab_role" {
-  name = "LabRole"
+  name = "LabInstanceProfile"
 }
 
 resource "aws_instance" "moodle" {
@@ -386,7 +386,7 @@ Os seguintes tipos de recurso **causarão erros de permissão** no `terraform ap
 |---|---|
 | `aws_iam_role` | Criação de roles IAM não permitida |
 | `aws_iam_role_policy` | Anexar políticas a roles não permitido |
-| `aws_iam_instance_profile` | Use o `LabRole` existente via data source |
+| `aws_iam_instance_profile` | Use o `LabInstanceProfile` existente via data source |
 | `aws_iam_user` | Criação de usuários IAM bloqueada |
 | `aws_route53_*` | Serviço Route 53 não disponível |
 | `aws_acm_*` | Certificate Manager não disponível |
@@ -531,7 +531,7 @@ terraform init -backend=false
 | Credenciais não configuradas | `No valid credential sources found` | Configure `~/.aws/credentials` ou variáveis de ambiente; verifique se incluiu `aws_session_token` |
 | Token de sessão ausente | `InvalidClientTokenId` | Inclua `aws_session_token` — credenciais do Learn Lab são temporárias (STS) |
 | Credenciais expiradas | `ExpiredTokenException` | Abra uma nova sessão no portal AWS Academy e atualize as credenciais |
-| Recurso IAM bloqueado | `AccessDenied creating iam_role` | Remova blocos `aws_iam_role`/`aws_iam_instance_profile` e use o data source do `LabRole` |
+| Recurso IAM bloqueado | `AccessDenied creating iam_role` | Remova blocos `aws_iam_role`/`aws_iam_instance_profile` e use o data source do `LabInstanceProfile` |
 | Provider não inicializado | `Could not load plugin` | Execute `terraform init` no diretório `terraform/` |
 | Arquivo `.tfvars` ausente | `No value for required variable` | Crie `terraform.tfvars` a partir do `terraform.tfvars.example` |
 | Erro de formatação no CI | `Files not formatted` (terraform fmt) | Execute `terraform fmt` localmente e commite os arquivos corrigidos |

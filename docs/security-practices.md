@@ -13,7 +13,7 @@ A segurança aqui é didática e prática: cada seção mostra o **porquê** da 
 3. [.gitignore — padrões ignorados e porquê](#3-gitignore--padrões-ignorados-e-porquê)
 4. [Variáveis Sensitive no Terraform](#4-variáveis-sensitive-no-terraform)
 5. [RDS `publicly_accessible = false`](#5-rds-publicly_accessible--false)
-6. [LabRole via data source (sem criar IAM roles)](#6-labrole-via-data-source-sem-criar-iam-roles)
+6. [LabInstanceProfile via data source (sem criar IAM roles)](#6-labinstanceprofile-via-data-source-sem-criar-iam-roles)
 7. [Proteção do estado do Terraform](#7-proteção-do-estado-do-terraform)
 8. [Rotação de credenciais no AWS Learn Lab](#8-rotação-de-credenciais-no-aws-learn-lab)
 9. [Checklist de segurança](#9-checklist-de-segurança)
@@ -380,19 +380,19 @@ resource "aws_db_instance" "moodle" {
 
 ---
 
-## 6. LabRole via data source (sem criar IAM roles)
+## 6. LabInstanceProfile via data source (sem criar IAM roles)
 
 O AWS Learn Lab não permite criar recursos IAM (`aws_iam_role`, `aws_iam_role_policy`, `aws_iam_instance_profile`, `aws_iam_user`). Tentar criá-los faz o `terraform apply` falhar com `AccessDenied`.
 
-A alternativa é usar o instance profile `LabRole` **pré-existente** via **data source** (`data "aws_iam_instance_profile"`), sem declarar nenhum bloco `resource` de IAM (critério **9.1**). Isso é também uma aplicação do menor privilégio: em vez de criar uma role nova com permissões amplas, reutilizamos a role controlada pelo ambiente do Learn Lab.
+A alternativa é usar o instance profile `LabInstanceProfile` **pré-existente** (que carrega a role `LabRole`) via **data source** (`data "aws_iam_instance_profile"`), sem declarar nenhum bloco `resource` de IAM (critério **9.1**). Isso é também uma aplicação do menor privilégio: em vez de criar uma role nova com permissões amplas, reutilizamos a role controlada pelo ambiente do Learn Lab.
 
-**Correto — `LabRole` via data source:**
+**Correto — `LabInstanceProfile` via data source:**
 
 ```hcl
 # terraform/modules/compute/main.tf
-# TODO: Busque o LabRole existente via data source — NÃO crie aws_iam_role.
+# TODO: Busque o LabInstanceProfile existente via data source — NÃO crie aws_iam_role.
 data "aws_iam_instance_profile" "lab_role" {
-  name = "LabRole"
+  name = "LabInstanceProfile"
 }
 
 resource "aws_instance" "moodle" {
@@ -401,7 +401,7 @@ resource "aws_instance" "moodle" {
   subnet_id            = var.subnet_id
   vpc_security_group_ids = [var.security_group_id]
   key_name             = aws_key_pair.moodle.key_name
-  iam_instance_profile = data.aws_iam_instance_profile.lab_role.name # LabRole existente
+  iam_instance_profile = data.aws_iam_instance_profile.lab_role.name # LabInstanceProfile existente (role LabRole)
   user_data            = templatefile("${path.module}/user_data.sh", {})
 }
 ```
@@ -491,7 +491,7 @@ Antes de marcar o desafio como concluído, confirme cada item:
 - [ ] SG do RDS aceita a porta 5432 apenas a partir do SG da EC2 (origem = `security_groups`).
 - [ ] `ssh_allowed_cidr` restrito ao seu IP (`/32`) em produção — não `0.0.0.0/0`.
 - [ ] `aws_db_instance` com `publicly_accessible = false`.
-- [ ] `LabRole` referenciado via `data "aws_iam_instance_profile"` — nenhum bloco `resource "aws_iam_*"`.
+- [ ] `LabInstanceProfile` referenciado via `data "aws_iam_instance_profile"` — nenhum bloco `resource "aws_iam_*"`.
 - [ ] Nenhum recurso `aws_route53_*`, `aws_acm_*`, `aws_cloudfront_*` ou `aws_iam_user` no código Terraform.
 - [ ] `git ls-files` não retorna nenhum `.pem`, `.key`, `.env` (real) ou `tfstate`.
 
