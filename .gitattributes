@@ -1,0 +1,33 @@
+# Line-ending normalization policy
+# Shell scripts MUST always be LF (Windows CRLF breaks bash/cloud-init)
+*.sh  text eol=lf
+
+# Text source files: normalize to LF in repo, native checkout
+*.tf        text
+*.tfvars    text
+*.yml        text
+*.yaml       text
+*.py         text
+*.md         text
+*.sql        text
+*.toml       text
+*.html       text
+*.css        text
+*.js         text
+*.json       text
+*.hcl        text
+*.example    text
+Dockerfile   text
+.env.example text
+.gitignore   text
+.gitattributes text
+.gitkeep     text
+
+# Binary files — never normalize
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.pdf  binary
+*.zip  binary
+*.gz   binary

@@ -180,3 +180,8 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Planos do terraform em texto (podem conter valores sensíveis)
+plan_full.txt
+**/plan_full.txt
+*.plan.txt
