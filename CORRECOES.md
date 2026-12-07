@@ -6,8 +6,14 @@
 >
 > **Atualização em 07/12/2026:** as correções foram feitas no branch
 > `fix/entrega-final-continuacao`; cada item resolvido cita o commit. O item 8
-> depende do aluno (secrets no GitHub) e o aceite na AWS dos itens 1 a 3
-> depende do deploy assistido.
+> depende do aluno (secrets no GitHub).
+>
+> **Checkpoint na AWS em 07/12/2026** (branch `fix/entrega-final-checkpoint`,
+> `repo_branch` apontando para ele): `apply` com 16 recursos, Moodle instalado
+> sozinho e login no DNS público cerca de 7 min depois da criação da EC2,
+> `scripts/health-check.sh` com exit 0, RDS não público e aceitando a 5432 só do
+> SG da EC2; `destroy` ao final. O teste revelou um defeito na espera do
+> `user_data.sh` (item 7), corrigido em `853e1a0` e ainda não validado na AWS.
 
 ## Como foi testado
 
@@ -49,7 +55,7 @@
   Compose e do buildx (em vez de `latest`) para builds reproduzíveis.
 - **Aceite:** `cloud-init status` retorna `done` e `docker ps` mostra o
   contêiner `moodle` rodando na porta 80.
-- **Resolvido em:** `59f9a1b` — Compose v2.32.4 e buildx v0.17.0 fixos, buildx em `/usr/local/lib/docker/cli-plugins/`, URL conferida antes do download. Aceite na AWS (cloud-init `done`) pendente do deploy assistido (tarefa 12 da spec).
+- **Resolvido em:** `59f9a1b` — Compose v2.32.4 e buildx v0.17.0 fixos, buildx em `/usr/local/lib/docker/cli-plugins/`, URL conferida antes do download. Aceite na AWS em 07/12/2026 (checkpoint assistido, branch `fix/entrega-final-checkpoint`): a imagem foi construída e o contêiner subiu na porta 80. O `cloud-init` terminou em `error` por causa do item 7 (já corrigido em `853e1a0`).
 
 ### - [x] 2. A EC2 clona o `main`, que não tem a extensão `pgsql`
 
@@ -67,7 +73,7 @@
 - **Correção sugerida:** fazer o merge deste trabalho no `main` **e/ou**
   adicionar uma variável `repo_branch` e usar `git clone -b "${repo_branch}"`.
 - **Aceite:** `php -m` dentro do contêiner da EC2 lista `pgsql`.
-- **Resolvido em:** `59f9a1b` — variável `repo_branch` (default `main`) e `git clone --depth 1 -b "${repo_branch}"`. O merge na `main` continua pendente de autorização. Aceite na AWS (cloud-init `done`) pendente do deploy assistido (tarefa 12 da spec).
+- **Resolvido em:** `59f9a1b` — variável `repo_branch` (default `main`) e `git clone --depth 1 -b "${repo_branch}"`. O merge na `main` continua pendente de autorização. Aceite na AWS em 07/12/2026 (checkpoint assistido, branch `fix/entrega-final-checkpoint`): a EC2 clonou o branch indicado e o Moodle instalou no RDS com o driver `pgsql`.
 
 ### - [x] 3. A instalação do Moodle não é automatizada (variáveis `MOODLE_*` são ignoradas)
 
@@ -89,7 +95,7 @@
   variável, ex.: `MOODLE_WWWROOT`).
 - **Aceite:** após `docker compose up -d` (local) e após o `terraform apply`
   (AWS), `/login/index.php` exibe o formulário de login sem passo manual.
-- **Resolvido em:** `bedf14a` (entrypoint que gera o `config.php` e roda `install_database.php`) e `59f9a1b` (`MOODLE_WWWROOT` via IMDSv2). Aceite local verificado em 07/12/2026: login em 179 s após `docker compose up -d`, sem passo manual, e sem reinstalação após `restart` e `down`/`up`. Aceite na AWS (cloud-init `done`) pendente do deploy assistido (tarefa 12 da spec).
+- **Resolvido em:** `bedf14a` (entrypoint que gera o `config.php` e roda `install_database.php`) e `59f9a1b` (`MOODLE_WWWROOT` via IMDSv2). Aceite local verificado em 07/12/2026: login em 179 s após `docker compose up -d`, sem passo manual, e sem reinstalação após `restart` e `down`/`up`. Aceite na AWS em 07/12/2026 (checkpoint assistido, branch `fix/entrega-final-checkpoint`): `/login/index.php` exibiu o formulário no DNS público sem nenhum passo manual.
 
 ---
 
@@ -145,6 +151,7 @@
   documentar no `docs/deploy-runbook.md` a checagem de `cloud-init status` /
   `/var/log/cloud-init-output.log` (via SSH ou "Get system log").
 - **Resolvido em:** `59f9a1b` (espera de 20 min e `exit 1` no timeout) e `579bb1f` (runbook com `cloud-init status`, log e "Get system log").
+- **Ajuste em:** `853e1a0` — no checkpoint AWS a espera consultava `http://localhost/login/index.php`, e o Moodle responde 303 para o `wwwroot` (DNS público) quando o Host é outro. O laço esgotou os 20 min e o `cloud-init` terminou em `error` às 12:46 UTC, com o Moodle no ar desde 12:29. A espera agora envia `Host` igual ao do `MOODLE_WWWROOT`; conferido contra a mesma instância (com o Host certo o formulário aparece, com `localhost` não). Falta repetir o `apply` para ver o `cloud-init` em `done`.
 
 ### - [ ] 8. Secrets do `terraform-plan.yml` (não verificado)
 
