@@ -6,7 +6,7 @@
 >
 > **Atualização em 07/12/2026:** as correções foram feitas no branch
 > `fix/entrega-final-continuacao`; cada item resolvido cita o commit. O item 8
-> depende do aluno (secrets no GitHub).
+> foi resolvido com os secrets cadastrados no GitHub.
 >
 > **Checkpoint na AWS em 07/12/2026** (branch `fix/entrega-final-checkpoint`,
 > `repo_branch` apontando para ele): `apply` com 16 recursos, Moodle instalado
@@ -153,13 +153,19 @@
 - **Resolvido em:** `59f9a1b` (espera de 20 min e `exit 1` no timeout) e `579bb1f` (runbook com `cloud-init status`, log e "Get system log").
 - **Ajuste em:** `853e1a0` — no checkpoint AWS a espera consultava `http://localhost/login/index.php`, e o Moodle responde 303 para o `wwwroot` (DNS público) quando o Host é outro. O laço esgotou os 20 min e o `cloud-init` terminou em `error` às 12:46 UTC, com o Moodle no ar desde 12:29. A espera agora envia `Host` igual ao do `MOODLE_WWWROOT`; conferido contra a mesma instância (com o Host certo o formulário aparece, com `localhost` não). Falta repetir o `apply` para ver o `cloud-init` em `done`.
 
-### - [ ] 8. Secrets do `terraform-plan.yml` (não verificado)
+### - [x] 8. Secrets do `terraform-plan.yml`
 
 - **Onde:** `.github/workflows/terraform-plan.yml`
 - **Pendência:** o workflow exige 9 secrets (`AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` e 6 `TF_VAR_*`). Não foi possível
   verificar se estão configurados; os workflows foram reproduzidos apenas
   localmente. Lembrar de atualizar os secrets da AWS a cada sessão do Lab.
+- **Resolvido em 07/12/2026:** os 9 secrets foram cadastrados no fork e o
+  `terraform-plan.yml` rodou na `main` (commit `0db4e2e`) com sucesso em todos os
+  passos: fmt, init, validate e plan
+  ([execução #1](https://github.com/CaiqueSouzaa/implement_Moodle/actions/runs/47852139114)).
+  Os secrets da AWS vencem com a sessão do Lab e precisam ser atualizados antes
+  de cada nova execução.
 
 ---
 
