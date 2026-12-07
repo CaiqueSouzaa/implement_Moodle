@@ -43,9 +43,10 @@ jobs:
         with:
           terraform_version: 1.5.7
 
-      # Step 4 — Verifica a formatação canônica dos arquivos .tf
-      - name: Formatar (fmt -check)
-        run: terraform -chdir=terraform fmt -check
+      # Step 4 — Verifica a formatação canônica dos arquivos .tf,
+      # recursivamente (mesma forma do terraform-validate.yml, Requisito 2.12)
+      - name: Formatar (fmt -check -recursive)
+        run: terraform -chdir=terraform fmt -check -recursive
 
       # Step 5 — Inicializa o diretório de trabalho e baixa os providers
       - name: Inicializar (init)
