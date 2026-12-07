@@ -94,3 +94,14 @@ variable "repo_url" {
   description = "URL HTTPS do repositório (fork) com docker/Dockerfile a ser clonado pela EC2. Ex.: https://github.com/SEU_USUARIO/implement_Moodle.git"
   type        = string
 }
+
+variable "repo_branch" {
+  description = "Branch do repositório clonada no bootstrap (git clone -b). Default \"main\"."
+  type        = string
+  default     = "main"
+
+  validation {
+    condition     = var.repo_branch != ""
+    error_message = "repo_branch nao pode ser vazio — informe um branch valido do fork."
+  }
+}

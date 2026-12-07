@@ -23,3 +23,6 @@ moodle_password = ""
 
 # TODO: (aluno) URL HTTPS do seu fork (repositório com docker/) a ser clonado pela EC2.
 repo_url = ""
+
+# TODO: (aluno) branch do fork clonado no bootstrap (default "main").
+repo_branch = "main"

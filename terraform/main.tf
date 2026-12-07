@@ -43,6 +43,7 @@ module "compute" {
   security_group_id = module.networking.ec2_security_group_id
   ec2_public_key    = var.ec2_public_key
   repo_url          = var.repo_url
+  repo_branch       = var.repo_branch
 
   db_address  = module.database.db_address
   db_port     = module.database.db_port

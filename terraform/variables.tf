@@ -52,3 +52,15 @@ variable "repo_url" {
   description = "URL HTTPS do fork com o docker/ a ser clonado pela EC2."
   type        = string
 }
+
+# TODO: (aluno) branch do fork a ser clonada pela EC2 (default "main").
+variable "repo_branch" {
+  description = "Branch do fork clonada no bootstrap da EC2 (ex.: main, fix/entrega-final)."
+  type        = string
+  default     = "main"
+
+  validation {
+    condition     = var.repo_branch != ""
+    error_message = "repo_branch nao pode ser vazio — informe um branch valido do fork."
+  }
+}

@@ -51,6 +51,7 @@ _PLACEHOLDER_RE = re.compile(r"<[^<>]{1,80}>")
 # Defaults documentados em variables.tf, permitidos no tfvars.example
 _DOCUMENTED_DEFAULTS = {
     "aws_region": {"us-east-1"},
+    "repo_branch": {"main"},
 }
 
 # Diretorios/arquivos fora do repositorio versionado (fallback sem git)
@@ -458,10 +459,11 @@ def test_property8_no_versioned_secrets_in_scan():
         "ssh_allowed_cidr",
         "moodle_password",
         "repo_url",
+        "repo_branch",
     ],
 )
 def test_tfvars_example_documented_keys(key):
-    """As 7 chaves do root module aparecem no tfvars.example com TODO."""
+    """As 8 chaves do root module aparecem no tfvars.example com TODO."""
     content = _read(_TFVARS_EXAMPLE)
     assignments = parse_tfvars_assignments(content)
     assert key in assignments, f"Key '{key}' missing from tfvars.example."
@@ -472,7 +474,7 @@ def test_tfvars_example_documented_keys(key):
 
 def test_tfvars_example_matches_required_variables():
     """O conjunto de chaves do tfvars.example cobre exatamente as variaveis
-    do root module (as 7, com default ou nao)."""
+    do root module (as 8, com default ou nao)."""
     root_vars = set(parse_root_variables(_read(_VARIABLES_TF)))
     assignments = parse_tfvars_assignments(_read(_TFVARS_EXAMPLE))
     missing = root_vars - set(assignments)
