@@ -54,6 +54,9 @@ variable "repo_url" {
 }
 
 # TODO: (aluno) branch do fork a ser clonada pela EC2 (default "main").
+# Use um branch de correção só para testá-lo na AWS antes do merge
+# (-var 'repo_branch=fix/...'); depois do merge, volte para "main". Trocar o
+# valor recria a EC2 (user_data_replace_on_change); o RDS não é afetado.
 variable "repo_branch" {
   description = "Branch do fork clonada no bootstrap da EC2 (ex.: main, fix/entrega-final)."
   type        = string
