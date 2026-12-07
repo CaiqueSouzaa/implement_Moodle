@@ -13,7 +13,14 @@
 > sozinho e login no DNS público cerca de 7 min depois da criação da EC2,
 > `scripts/health-check.sh` com exit 0, RDS não público e aceitando a 5432 só do
 > SG da EC2; `destroy` ao final. O teste revelou um defeito na espera do
-> `user_data.sh` (item 7), corrigido em `853e1a0` e ainda não validado na AWS.
+> `user_data.sh` (item 7), corrigido em `853e1a0`.
+>
+> **Novo apply em 07/12/2026** (`main`, `repo_branch=main`): 16 recursos, EC2
+> criada às 17:57 UTC, login no DNS público às 18:07 e `scripts/health-check.sh`
+> com exit 0. O console da EC2 mostrou um segundo defeito na espera (item 7),
+> corrigido em `45a5b76`; a EC2 foi recriada com a correção (o RDS ficou, e o
+> Moodle subiu sobre o banco já instalado) e o `cloud-init` terminou sem erro às
+> 18:17:44 UTC, com o login reconhecido na 2ª tentativa.
 
 ## Como foi testado
 
@@ -55,7 +62,7 @@
   Compose e do buildx (em vez de `latest`) para builds reproduzíveis.
 - **Aceite:** `cloud-init status` retorna `done` e `docker ps` mostra o
   contêiner `moodle` rodando na porta 80.
-- **Resolvido em:** `59f9a1b` — Compose v2.32.4 e buildx v0.17.0 fixos, buildx em `/usr/local/lib/docker/cli-plugins/`, URL conferida antes do download. Aceite na AWS em 07/12/2026 (checkpoint assistido, branch `fix/entrega-final-checkpoint`): a imagem foi construída e o contêiner subiu na porta 80. O `cloud-init` terminou em `error` por causa do item 7 (já corrigido em `853e1a0`).
+- **Resolvido em:** `59f9a1b` — Compose v2.32.4 e buildx v0.17.0 fixos, buildx em `/usr/local/lib/docker/cli-plugins/`, URL conferida antes do download. Aceite na AWS em 07/12/2026 (checkpoint assistido, branch `fix/entrega-final-checkpoint`): a imagem foi construída e o contêiner subiu na porta 80. O `cloud-init` terminou em `error` por causa do item 7 (já corrigido em `853e1a0`). No novo apply do mesmo dia, com `853e1a0` e `45a5b76`, terminou sem erro.
 
 ### - [x] 2. A EC2 clona o `main`, que não tem a extensão `pgsql`
 
@@ -152,6 +159,7 @@
   `/var/log/cloud-init-output.log` (via SSH ou "Get system log").
 - **Resolvido em:** `59f9a1b` (espera de 20 min e `exit 1` no timeout) e `579bb1f` (runbook com `cloud-init status`, log e "Get system log").
 - **Ajuste em:** `853e1a0` — no checkpoint AWS a espera consultava `http://localhost/login/index.php`, e o Moodle responde 303 para o `wwwroot` (DNS público) quando o Host é outro. O laço esgotou os 20 min e o `cloud-init` terminou em `error` às 12:46 UTC, com o Moodle no ar desde 12:29. A espera agora envia `Host` igual ao do `MOODLE_WWWROOT`; conferido contra a mesma instância (com o Host certo o formulário aparece, com `localhost` não). Falta repetir o `apply` para ver o `cloud-init` em `done`.
+- **Segundo ajuste em:** `45a5b76` — no novo apply, com o Host certo, o console mostrou `curl: Failed writing body` a cada 10 s com o Moodle no ar: com `set -o pipefail`, `curl | grep -q` falha porque o `grep` sai no primeiro acerto e o `curl` recebe SIGPIPE (código 23). A espera agora salva a página em `/tmp/moodle-login.html` e roda o `grep` no arquivo; teste funcional com página maior que o buffer do pipe. Validado na AWS em 07/12/2026: EC2 recriada com a correção, login reconhecido na 2ª tentativa (329 s após o boot) e `Cloud-init ... finished` às 18:17:44 UTC, sem `Failed to run module`.
 
 ### - [x] 8. Secrets do `terraform-plan.yml`
 
