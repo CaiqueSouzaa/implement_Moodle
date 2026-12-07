@@ -240,6 +240,22 @@ def test_waits_up_to_20_minutes_for_real_login_and_fails_loudly():
     assert "set -euxo pipefail" in USER_DATA_TEXT
 
 
+def test_wait_loop_requests_login_with_the_wwwroot_host():
+    """A espera roda dentro da EC2 contra localhost, mas o Moodle responde 303
+    para o wwwroot (DNS público) quando o Host do pedido é outro. Sem o header
+    Host igual ao do MOODLE_WWWROOT, o formulário nunca aparece, o laço esgota
+    os 20 min e o cloud-init termina em erro com o Moodle no ar (achado no
+    checkpoint AWS de 07/12/2026)."""
+    loop = re.search(r"for i in \$\(seq 1 (\d+)\); do(.*?)\ndone", USER_DATA_TEXT, re.DOTALL)
+    assert loop, "laço de espera pelo Moodle ausente"
+    curl = re.search(r"\bcurl -[^\n]*", loop.group(2))
+    assert curl, "laço de espera sem curl"
+    assert '-H "Host: $${PUBLIC_HOSTNAME}"' in curl.group(0), (
+        "o curl da espera precisa enviar Host igual ao do MOODLE_WWWROOT; "
+        "com Host: localhost o Moodle redireciona (303) e o login nunca aparece"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Renderização real pelo Terraform + bash -n
 # ---------------------------------------------------------------------------

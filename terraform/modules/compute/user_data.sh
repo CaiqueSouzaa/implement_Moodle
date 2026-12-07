@@ -118,11 +118,14 @@ docker compose -f docker-compose.prod.yml -p moodle up -d --build
 # Espera ativa: até 20 min (120 iteracoes x 10s) pela pagina de login REAL
 # (formulario com name="username") — Bug Condition 1.5 / AC 2.5.
 # NOTA: escape $$ — o script e renderizado via templatefile().
+# O pedido vai para localhost, mas com Host igual ao do MOODLE_WWWROOT: com
+# Host: localhost o Moodle responde 303 para o wwwroot e o formulario nunca
+# aparece (o laco esgotaria os 20 min com o Moodle no ar).
 HEALTH_URL="http://localhost/login/index.php"
 MOODLE_READY=0
 for i in $(seq 1 120); do
   # --max-time evita que um curl travado bloqueie a iteracao
-  if curl -fsS --max-time 8 "$${HEALTH_URL}" | grep -q 'name="username"'; then
+  if curl -fsS --max-time 8 -H "Host: $${PUBLIC_HOSTNAME}" "$${HEALTH_URL}" | grep -q 'name="username"'; then
     echo "Moodle instalado e respondendo em $${HEALTH_URL} (tentativa $${i})"
     MOODLE_READY=1
     break
