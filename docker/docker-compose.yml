@@ -18,10 +18,12 @@ services:
     image: postgres:15
     restart: unless-stopped
 
-    # Carrega as variáveis de ambiente a partir do .env.example
+    # Carrega as variáveis de ambiente a partir do .env (opcional: o compose
+    # permanece válido mesmo sem o arquivo — required: false)
     # TODO: Em produção, use o arquivo .env (sem valores de exemplo)
     env_file:
-      - .env.example
+      - path: .env
+        required: false
 
     # Healthcheck: aguarda o PostgreSQL aceitar conexões antes de liberar o Moodle
     healthcheck:
@@ -55,26 +57,32 @@ services:
     ports:
       - "8080:80"
 
-    # Carrega as variáveis de ambiente a partir do .env.example
+    # Carrega as variáveis de ambiente a partir do .env (opcional: o compose
+    # permanece válido mesmo sem o arquivo — required: false)
     env_file:
-      - .env.example
+      - path: .env
+        required: false
 
     # Passa as variáveis de conexão ao banco de dados para o contêiner Moodle
+    # TODO: Revise as variáveis interpoladas abaixo conforme seu ambiente
     environment:
       - MOODLE_DATABASE_TYPE=pgsql
       - MOODLE_DATABASE_HOST=${MOODLE_DATABASE_HOST}
-      - MOODLE_DATABASE_PORT_NUMBER=${MOODLE_DATABASE_PORT_NUMBER}
+      - MOODLE_DATABASE_PORT=${MOODLE_DATABASE_PORT}
       - MOODLE_DATABASE_NAME=${MOODLE_DATABASE_NAME}
       - MOODLE_DATABASE_USER=${MOODLE_DATABASE_USER}
       - MOODLE_DATABASE_PASSWORD=${MOODLE_DATABASE_PASSWORD}
+      - MOODLE_WWWROOT=${MOODLE_WWWROOT}
       - MOODLE_USERNAME=${MOODLE_USERNAME}
       - MOODLE_PASSWORD=${MOODLE_PASSWORD}
       - MOODLE_SITE_NAME=${MOODLE_SITE_NAME}
+      - MOODLE_ADMIN_EMAIL=${MOODLE_ADMIN_EMAIL}
 
     volumes:
       # TODO: Ajuste os caminhos de montagem dos volumes caso necessário
-      - moodle_data:/var/www/html
-      - moodle_www:/var/moodledata
+      # O código do Moodle (var/www/html) vive NA IMAGEM — não em volume.
+      # Apenas o dataroot persiste (arquivos de usuários, cache, backups).
+      - moodledata:/var/moodledata
 
 # =============================================================================
 # Volumes nomeados
@@ -82,5 +90,4 @@ services:
 # =============================================================================
 volumes:
   db_data:
-  moodle_data:
-  moodle_www:
+  moodledata:
