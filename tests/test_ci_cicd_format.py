@@ -95,6 +95,26 @@ def test_property4_every_step_is_named(name):
             assert str(step.get("name", "")).strip(), f"{name}/{job_name} step {index} sem name"
 
 
+@settings(max_examples=100)
+@given(name=st.sampled_from(WORKFLOW_FILES))
+def test_property4_job_level_if_never_uses_hashfiles(name):
+    """Property 4 (AC 2.12): `hashFiles()` não existe no `if:` de um job (só
+    nos steps). Com ele, o GitHub rejeita o arquivo e a execução termina em
+    failure sem nenhum job — foi o que aconteceu com o terraform-validate.yml
+    no primeiro push para a `main` (07/12/2026)."""
+    for job_name, job in (_load_workflow(name).get("jobs") or {}).items():
+        assert "hashFiles" not in str(job.get("if", "")), (
+            f"{name}/{job_name}: hashFiles() no if do job invalida o workflow"
+        )
+
+
+def test_dockerfile_avoids_implementation_defined_cp_r():
+    """hadolint 2.16.1 (07/12/2026) reprova `cp -r` com o SC2336: o
+    comportamento do -r varia entre implementações; o portátil é -R."""
+    offending = re.findall(r"\bcp\s+-r\b[^\n]*", DOCKERFILE.read_text(encoding="utf-8"))
+    assert not offending, f"cp -r no Dockerfile (SC2336): {offending}"
+
+
 def test_plan_workflow_checks_format_recursively_and_never_applies():
     workflow = _load_workflow("terraform-plan.yml")
     assert set(_triggers(workflow)) == {"workflow_dispatch"}

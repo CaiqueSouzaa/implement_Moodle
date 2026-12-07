@@ -131,7 +131,7 @@ RUN curl -fsSL \
     "https://download.moodle.org/download.php/direct/stable401/moodle-latest-401.tgz" \
     -o /tmp/moodle.tgz \
     && tar -xzf /tmp/moodle.tgz -C /tmp \
-    && cp -r /tmp/moodle/. /var/www/html/ \
+    && cp -R /tmp/moodle/. /var/www/html/ \
     && rm -rf /tmp/moodle.tgz /tmp/moodle \
     && chown -R www-data:www-data /var/www/html \
     # Cria o diretório moodledata (exigido pelo Moodle) e ajusta permissões
