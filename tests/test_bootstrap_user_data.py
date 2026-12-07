@@ -256,6 +256,62 @@ def test_wait_loop_requests_login_with_the_wwwroot_host():
     )
 
 
+# Corpo maior que o buffer do pipe (64 KiB): o `grep -q` acha o campo no
+# começo, sai e fecha o pipe com o "curl" ainda escrevendo.
+_FAKE_CURL = r"""
+curl() {
+  local out=""
+  while [ $# -gt 0 ]; do
+    if [ "$1" = "-o" ]; then out="$2"; shift; fi
+    shift
+  done
+  _login_page() {
+    printf '<input type="text" name="username" id="username">\n'
+    head -c 300000 /dev/zero | tr '\0' 'x'
+    printf '\n'
+  }
+  if [ -n "$out" ]; then _login_page > "$out"; else _login_page; fi
+}
+"""
+
+
+def test_wait_loop_condition_survives_pipefail_with_a_real_login_page(bash_executable):
+    """Com `set -o pipefail`, `curl ... | grep -q` falha mesmo quando o login
+    está no ar: o grep sai no primeiro acerto, o curl recebe SIGPIPE ("curl:
+    Failed writing body", código 23) e o pipe inteiro vira falha. O laço
+    esgota os 20 min e o cloud-init termina em erro com o Moodle no ar (achado
+    no novo apply de 07/12/2026, depois do ajuste do Host)."""
+    loop = re.search(r"for i in \$\(seq 1 (\d+)\); do(.*?)\ndone", USER_DATA_TEXT, re.DOTALL)
+    assert loop, "laço de espera pelo Moodle ausente"
+    condition = re.search(r"\bif (.+?); then", loop.group(2), re.DOTALL)
+    assert condition, "laço de espera sem `if ...; then`"
+    # templatefile() troca $${VAR} por ${VAR}; aqui o bash lê o texto direto.
+    condition_sh = condition.group(1).replace("$${", "${")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "wait_condition.sh"
+        script.write_text(
+            "set -euo pipefail\n"
+            "PUBLIC_HOSTNAME=ec2-0-0-0-0.compute-1.amazonaws.com\n"
+            'HEALTH_URL="http://localhost/login/index.php"\n'
+            + _FAKE_CURL
+            + f"if {condition_sh}; then echo READY; else echo NOT_READY; fi\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        result = subprocess.run(
+            [bash_executable, script.as_posix()],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+
+    assert result.stdout.strip() == "READY", (
+        "com pipefail, a condição do laço não reconhece a página de login real "
+        f"(stdout={result.stdout.strip()!r}, stderr={result.stderr.strip()[:300]!r}); "
+        "salve o corpo do curl em arquivo antes do grep"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Renderização real pelo Terraform + bash -n
 # ---------------------------------------------------------------------------

@@ -139,11 +139,11 @@ O caminho de migração é incremental: o wire-up modular atual (`networking →
 
 | Serviço | Tipo/Configuração | Custo estimado (USD/mês) |
 |---|---|---|
-| EC2 | `t3.medium`, On-Demand, 730h | ~US$ 30,40 |
-| RDS PostgreSQL | `db.t3.micro`, 20 GB gp2, 730h | ~US$ 15,00 |
-| Armazenamento EBS (EC2) | 20 GB gp3 | ~US$ 1,60 |
-| IPv4 público da EC2 | IP público em uso, ~US$ 0,005/h (730h) | ~US$ 3,65 |
-| Transferência de dados | 10 GB de saída/mês | ~US$ 0,90 |
-| **Total estimado** | | **~US$ 50–52/mês** (47,90 + 3,65 do IPv4) |
+| EC2 | `t3.medium`, Linux, On-Demand, 730h (US$ 0,0416/h) | US$ 30,37 |
+| Armazenamento EBS (EC2) | 20 GB gp3 (3.000 IOPS e 125 MB/s, sem custo extra) | US$ 1,60 |
+| Transferência de dados | 10 GB de saída para a internet/mês | US$ 0,90 |
+| RDS PostgreSQL | `db.t3.micro`, Single-AZ, 20 GB gp2, 730h, sem RDS Proxy | US$ 15,44 |
+| IPv4 público da EC2 | 1 endereço em uso, US$ 0,005/h (730h) | US$ 3,65 |
+| **Total estimado** | | **US$ 51,96/mês** (US$ 623,52 em 12 meses) |
 
-> Os valores acima consideram uso contínuo (730 h/mês) na região `us-east-1`, já incluindo a cobrança por IPv4 público associado à instância (aproximadamente US$ 0,005 por hora, ~US$ 3,65/mês), somada ao total anterior de ~US$ 47,90/mês. No AWS Learn Lab o consumo real é limitado à janela do laboratório: mantendo a infraestrutura destruída (`terraform destroy`) ao final de cada sessão, o custo efetivo é uma fração do total mensal. Refine a estimativa com a [AWS Pricing Calculator](https://calculator.aws/) — link da estimativa específica: `<COLE_AQUI_O_LINK_DA_ESTIMATIVA>`.
+> Valores tirados da [AWS Pricing Calculator](https://calculator.aws/) em 07/12/2026, na região `us-east-1`, com uso contínuo (730 h/mês) e sem custo inicial. A estimativa tem três serviços: Amazon EC2 (instância, EBS e transferência de saída, US$ 32,87), Amazon RDS for PostgreSQL (US$ 15,44) e Amazon VPC (IPv4 público, US$ 0,005/h, US$ 3,65). O RDS fica sem backup automático (`backup_retention_period = 0`), então não há custo de armazenamento de backup. No AWS Learn Lab o consumo real é limitado à janela do laboratório: mantendo a infraestrutura destruída (`terraform destroy`) ao final de cada sessão, o custo efetivo é uma fração do total mensal. Link da estimativa: <https://calculator.aws/#/estimate?id=65026ac1e50c2bef675e33d9ca041bc088549be4>.
