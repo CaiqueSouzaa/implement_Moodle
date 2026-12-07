@@ -84,7 +84,7 @@ O AWS Learn Lab tem permissões restritas. Ignorar essas restrições causa erro
 
 | Serviço restrito | Recursos bloqueados | Alternativa no Learn Lab |
 |---|---|---|
-| IAM | `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_user`, `aws_iam_instance_profile` | Usar o instance profile `LabRole` via **data source** (`data "aws_iam_instance_profile"`) |
+| IAM | `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_user`, `aws_iam_instance_profile` | Usar o instance profile `LabInstanceProfile` (role `LabRole`) via **data source** (`data "aws_iam_instance_profile"`) |
 | Route 53 | `aws_route53_*` | DNS público automático da EC2 (`ec2-X-X-X-X.compute-1.amazonaws.com`) |
 | ACM | `aws_acm_*` | HTTP sem TLS (porta 80) é suficiente para o desafio |
 | CloudFront | `aws_cloudfront_*` | Acesso direto pelo DNS público da EC2 |
@@ -153,7 +153,7 @@ Credenciais do tipo `AKIA[0-9A-Z]{16}` (chaves de acesso no formato permanente) 
 - **Tentar criar IAM roles/usuários**: o Learn Lab bloqueia isso. Use `data "aws_iam_instance_profile" "lab_role"` em vez de `resource "aws_iam_role"`.
 - **Usar Route 53/ACM/CloudFront**: não disponíveis no Learn Lab. Use o DNS público da EC2 e HTTP na porta 80.
 - **RDS com uma única subnet**: o `aws_db_subnet_group` exige ao menos **2 AZs**; crie duas subnets privadas em AZs distintas.
-- **EC2 sem LabRole**: sem o instance profile, a EC2 não consegue acessar serviços AWS. Referencie `LabRole` via data source.
+- **EC2 sem instance profile**: sem o instance profile `LabInstanceProfile`, a EC2 não consegue acessar serviços AWS. Referencie-o via data source.
 - **Deixar `<!-- TODO: -->` no `architecture-design.md`**: blocos não preenchidos zeram a Categoria 4. Substitua todos eles.
 - **Credenciais expiradas durante o `apply`**: se aparecer `ExpiredTokenException`, rotacione as credenciais e retome.
 
