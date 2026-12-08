@@ -59,3 +59,15 @@ variable "moodle_password" {
   type        = string
   sensitive   = true
 }
+
+variable "moodle_username" {
+  description = "Usuário administrador do Moodle (MOODLE_USERNAME no .env)."
+  type        = string
+  default     = "admin"
+}
+
+variable "moodle_site_name" {
+  description = "Nome exibido no site Moodle (MOODLE_SITE_NAME no .env)."
+  type        = string
+  default     = "Moodle Challenge"
+}

@@ -32,13 +32,15 @@ resource "aws_instance" "moodle" {
 
   # Bootstrap: instala o Docker e sobe o Moodle apontando para o RDS
   user_data = templatefile("${path.module}/user_data.sh", {
-    repo_url        = var.repo_url
-    db_host         = split(":", var.rds_endpoint)[0]
-    db_port         = split(":", var.rds_endpoint)[1]
-    db_name         = var.db_name
-    db_username     = var.db_username
-    db_password     = var.db_password
-    moodle_password = var.moodle_password
+    repo_url         = var.repo_url
+    db_host          = split(":", var.rds_endpoint)[0]
+    db_port          = split(":", var.rds_endpoint)[1]
+    db_name          = var.db_name
+    db_username      = var.db_username
+    db_password      = var.db_password
+    moodle_username  = var.moodle_username
+    moodle_password  = var.moodle_password
+    moodle_site_name = var.moodle_site_name
   })
 
   # 20 GB: o build da imagem do Moodle não cabe com folga nos 8 GB da AMI

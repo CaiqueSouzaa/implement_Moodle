@@ -38,9 +38,9 @@ MOODLE_DATABASE_PORT_NUMBER=${db_port}
 MOODLE_DATABASE_NAME=${db_name}
 MOODLE_DATABASE_USER=${db_username}
 MOODLE_DATABASE_PASSWORD=${db_password}
-MOODLE_USERNAME=admin
+MOODLE_USERNAME=${moodle_username}
 MOODLE_PASSWORD=${moodle_password}
-MOODLE_SITE_NAME=Moodle Challenge
+MOODLE_SITE_NAME=${moodle_site_name}
 ENVEOF
 
 # O Moodle redireciona todo acesso para o wwwroot, então ele precisa ser o
