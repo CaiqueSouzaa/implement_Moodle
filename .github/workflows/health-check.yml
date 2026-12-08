@@ -4,10 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       moodle_url:
-        # TODO: Após o deploy na AWS, informe em "Run workflow" o DNS público da EC2
-        #       (output ec2_public_dns, ex: http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com).
-        #       O default fica em localhost de propósito: o DNS muda a cada apply e a
-        #       instância é destruída depois do teste, então um DNS fixo aqui envelhece.
+        # TODO: Após o deploy na AWS, substitua o valor padrão pelo DNS público da sua instância EC2
+        #       (ex: http://ec2-XX-XX-XX-XX.compute-1.amazonaws.com)
         description: "URL do Moodle a verificar (ex: http://<EC2_DNS>)"
         required: true
         default: "http://localhost:8080"

@@ -259,12 +259,12 @@ O AWS Learn Lab é um ambiente educacional com permissões restritas. Alguns ser
 
 **Limitação:** O Learn Lab não permite criar recursos `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_instance_profile` ou `aws_iam_user`.
 
-**Alternativa:** Use o instance profile pré-existente `LabInstanceProfile` (que carrega a role `LabRole`) via **data source**, sem criar nenhum recurso IAM:
+**Alternativa:** Use o instance profile pré-existente `LabRole` via **data source**, sem criar nenhum recurso IAM:
 
 ```hcl
-# Correto — busca o LabInstanceProfile existente via data source
+# Correto — busca o LabRole existente via data source
 data "aws_iam_instance_profile" "lab_role" {
-  name = "LabInstanceProfile"
+  name = "LabRole"
 }
 
 # Uso na instância EC2
@@ -316,7 +316,7 @@ output "ec2_public_dns" {
 
 | Serviço restrito | Tipo de recurso bloqueado | Alternativa no Learn Lab |
 |---|---|---|
-| IAM | `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_user`, `aws_iam_instance_profile` | `data "aws_iam_instance_profile"` com `LabInstanceProfile` |
+| IAM | `aws_iam_role`, `aws_iam_role_policy`, `aws_iam_user`, `aws_iam_instance_profile` | `data "aws_iam_instance_profile"` com `LabRole` |
 | Route 53 | `aws_route53_*` | DNS público automático da EC2 (`ec2-X-X-X-X.compute-1.amazonaws.com`) |
 | ACM | `aws_acm_*` | HTTP sem TLS (porta 80) é suficiente para o desafio |
 | CloudFront | `aws_cloudfront_*` | Acesso direto pelo DNS da EC2 |

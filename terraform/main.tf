@@ -1,9 +1,7 @@
-# TODO: (aluno) revise os defaults de CIDR/AZ antes do apply e confirme que
-# o wire-up abaixo reflete a arquitetura de networking -> database -> compute.
+# TODO: Revise os CIDRs e as AZs abaixo antes do terraform apply.
 
-# ---------------------------------------------------------------------------
-# Módulo de rede: VPC, subnet pública (EC2), 2 subnets privadas (RDS) e SGs.
-# ---------------------------------------------------------------------------
+# Rede: VPC, subnet pública (EC2), 2 subnets privadas (RDS), IGW, route table
+# pública e security groups.
 module "networking" {
   source = "./modules/networking"
 
@@ -15,43 +13,31 @@ module "networking" {
   ssh_allowed_cidr     = var.ssh_allowed_cidr
 }
 
-# ---------------------------------------------------------------------------
-# Módulo de banco: RDS PostgreSQL nas subnets privadas, SG ingressando 5432
-# apenas a partir do SG da EC2.
-# ---------------------------------------------------------------------------
+# Banco: RDS PostgreSQL 15 nas subnets privadas.
 module "database" {
   source = "./modules/database"
 
-  project_name      = "moodle"
-  subnet_ids        = module.networking.private_subnet_ids
-  security_group_id = module.networking.rds_security_group_id
-  db_name           = "moodle"
-  db_username       = var.db_username
-  db_password       = var.db_password
+  project_name       = "moodle"
+  private_subnet_ids = module.networking.private_subnet_ids
+  rds_security_group = module.networking.rds_security_group_id
+  db_name            = "moodle"
+  db_username        = var.db_username
+  db_password        = var.db_password
 }
 
-# ---------------------------------------------------------------------------
-# Módulo de compute: EC2 na subnet pública, key pair criado a partir do
-# conteúdo da chave pública, user_data clona o fork e sobe o stack Docker
-# apontando para o RDS.
-# ---------------------------------------------------------------------------
+# Compute: EC2 na subnet pública; o user_data.sh sobe o Moodle apontando
+# para o RDS.
 module "compute" {
   source = "./modules/compute"
 
-  project_name      = "moodle"
-  subnet_id         = module.networking.public_subnet_id
-  security_group_id = module.networking.ec2_security_group_id
-  ec2_public_key    = var.ec2_public_key
-  repo_url          = var.repo_url
-  repo_branch       = var.repo_branch
-
-  db_address  = module.database.db_address
-  db_port     = module.database.db_port
-  db_name     = module.database.db_name
-  db_username = module.database.db_username
-  db_password = var.db_password
-
-  moodle_username  = "admin"
-  moodle_password  = var.moodle_password
-  moodle_site_name = "Moodle Challenge"
+  project_name       = "moodle"
+  public_subnet_id   = module.networking.public_subnet_id
+  ec2_security_group = module.networking.ec2_security_group_id
+  ec2_public_key     = var.ec2_public_key
+  repo_url           = var.repo_url
+  rds_endpoint       = module.database.rds_endpoint
+  db_name            = "moodle"
+  db_username        = var.db_username
+  db_password        = var.db_password
+  moodle_password    = var.moodle_password
 }

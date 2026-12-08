@@ -20,10 +20,8 @@ jobs:
   terraform-validate:
     name: Validate Terraform
     runs-on: ubuntu-latest
-    # O template condicionava o job a `hashFiles('terraform/versions.tf')`, mas
-    # hashFiles() não existe no `if:` de um job (só nos steps): o GitHub
-    # rejeitava o arquivo e a execução falhava sem nenhum job. O guarda foi
-    # removido porque o diretório terraform/ já existe neste repositório.
+    # O `if: hashFiles('terraform/versions.tf') != ''` do template foi removido:
+    # hashFiles() não é aceito no `if:` de um job e o GitHub recusava o workflow.
 
     steps:
       # Faz o checkout do repositório para que o runner tenha acesso ao código

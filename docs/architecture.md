@@ -39,7 +39,7 @@ graph TD
         end
     end
 
-    LABROLE["LabInstanceProfile\n(IAM Instance Profile\nrole LabRole\nvia data source)"]
+    LABROLE["LabRole\n(IAM Instance Profile\nvia data source)"]
 
     INTERNET -->|"HTTP :80"| IGW
     IGW --> RT
@@ -68,7 +68,7 @@ graph TD
 | Instância EC2 | `aws_instance` | `t3.medium`, AMI Amazon Linux 2023, `user_data.sh` instala Docker e sobe Moodle |
 | RDS PostgreSQL | `aws_db_instance` | `db.t3.micro`, engine `postgres` v15, `publicly_accessible = false` |
 | Subnet Group RDS | `aws_db_subnet_group` | Subnets privadas AZ-A e AZ-B |
-| LabInstanceProfile (data) | `data "aws_iam_instance_profile"` | Referencia o instance profile existente `LabInstanceProfile` (role `LabRole`) sem criar recursos IAM |
+| LabRole (data) | `data "aws_iam_instance_profile"` | Referencia o perfil existente `LabRole` sem criar recursos IAM |
 
 ---
 
@@ -101,7 +101,7 @@ O tráfego de entrada chega via Internet Gateway, atravessa a Route Table públi
 | Banco de dados | RDS PostgreSQL 15, `db.t3.micro` | Compatibilidade com o ambiente Docker local (postgres:15); `db.t3.micro` é o menor tipo disponível — minimiza custo no crédito do Lab |
 | AMI | Amazon Linux 2023 | AMI mantida pela AWS, com suporte a Docker via `dnf`; alinhada com a documentação de user data do template |
 | Sem Auto Scaling | Single EC2 | Restrição do AWS Learn Lab: LabRole não tem permissão para criar Launch Templates e Auto Scaling Groups de forma confiável; escopo educacional não exige HA |
-| IAM via data source | `data "aws_iam_instance_profile"` para `LabInstanceProfile` | O AWS Learn Lab proíbe criação de IAM roles, policies e instance profiles; o `LabInstanceProfile` pré-existente (role `LabRole`) deve ser referenciado como data source |
+| IAM via data source | `data "aws_iam_instance_profile"` para `LabRole` | O AWS Learn Lab proíbe criação de IAM roles, policies e instance profiles; o LabRole pré-existente deve ser referenciado como data source |
 | Sem HTTPS | DNS público EC2 na porta 80 | ACM e CloudFront são bloqueados no AWS Learn Lab; a instrução de segurança do `CHALLENGE.md` orienta o aluno sobre essa limitação |
 | Topologia de rede | 1 pública + 2 privadas | EC2 pública para acesso HTTP/SSH; RDS em subnet privada por segurança; 2 AZs distintas são obrigatórias para `aws_db_subnet_group` |
 | Backend Terraform | Arquivo local (padrão) ou S3 | O `backend.tf.example` orienta o uso do S3 + DynamoDB, mas não é obrigatório no Lab — o aluno decide |
@@ -116,7 +116,7 @@ Ao revisar o repositório do aluno, verifique os seguintes pontos:
 2. **`user_data.sh` funcional** — deve instalar Docker 24+, Docker Compose v2 e executar `docker compose up -d`.
 3. **`docs/architecture-design.md` entregue** — arquivo gerado pelo aluno a partir do `architecture-design-template.md`, com diagrama próprio e seções preenchidas.
 4. **Segurança básica** — porta 5432 do RDS restrita ao SG EC2; SSH com CIDR específico (não `0.0.0.0/0`); sem credenciais no código.
-5. **Instance profile via data source** — nenhum bloco `resource "aws_iam_role"` ou `resource "aws_iam_instance_profile"` nos módulos; o `LabInstanceProfile` (role `LabRole`) é referenciado via data source.
+5. **LabRole via data source** — nenhum bloco `resource "aws_iam_role"` ou `resource "aws_iam_instance_profile"` nos módulos.
 6. **Health check passando** — `scripts/health-check.sh <EC2_DNS>` retorna exit 0.
 7. **CI verde** — workflows `terraform-validate.yml` e `docker-lint.yml` passando no repositório do aluno.
 
