@@ -1,11 +1,10 @@
+# TODO: Revise o CIDR da VPC e das subnets conforme o docs/architecture-design.md.
+
 # -----------------------------------------------------------------------------
-# VPC
+# VPC (DNS hostnames habilitado para a EC2 receber o DNS público)
 # -----------------------------------------------------------------------------
-# TODO: (aluno) revise o CIDR da VPC e o cidr_block abaixo conforme o desenho
-# de rede do seu docs/architecture-design.md antes do apply.
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
-  enable_dns_support   = true
   enable_dns_hostnames = true
 
   tags = {
@@ -30,6 +29,7 @@ resource "aws_subnet" "public" {
 }
 
 # Subnets privadas: hospedam o RDS. O aws_db_subnet_group exige 2 AZs distintas.
+# Sem associação explícita, usam a route table principal da VPC (só rota local).
 resource "aws_subnet" "private" {
   count = 2
 
@@ -43,7 +43,7 @@ resource "aws_subnet" "private" {
 }
 
 # -----------------------------------------------------------------------------
-# Internet Gateway e route tables
+# Internet Gateway e route table pública
 # -----------------------------------------------------------------------------
 
 resource "aws_internet_gateway" "this" {
@@ -54,7 +54,6 @@ resource "aws_internet_gateway" "this" {
   }
 }
 
-# Route table pública: saída para a Internet pelo IGW
 resource "aws_route_table" "public" {
   vpc_id = aws_vpc.this.id
 
@@ -73,36 +72,19 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
-# Route table privada: só a rota local da VPC, sem saída para a Internet
-resource "aws_route_table" "private" {
-  vpc_id = aws_vpc.this.id
-
-  tags = {
-    Name = "${var.project_name}-private-rt"
-  }
-}
-
-resource "aws_route_table_association" "private" {
-  count = 2
-
-  subnet_id      = aws_subnet.private[count.index].id
-  route_table_id = aws_route_table.private.id
-}
-
 # -----------------------------------------------------------------------------
 # Security Groups
-# Obs.: a AWS só aceita caracteres ASCII no campo description de SGs e regras,
-# por isso as descrições abaixo não têm acentos.
+# (a AWS só aceita ASCII na description de SGs e regras: sem acentos)
 # -----------------------------------------------------------------------------
 
-# SG da EC2: HTTP aberto e SSH restrito ao CIDR configurado
+# SG da EC2: HTTP aberto e SSH restrito ao CIDR informado
 resource "aws_security_group" "ec2" {
   name        = "${var.project_name}-ec2-sg"
   description = "Moodle EC2: HTTP publico e SSH restrito"
   vpc_id      = aws_vpc.this.id
 
   ingress {
-    description = "HTTP de qualquer origem"
+    description = "HTTP publico (Moodle)"
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
@@ -110,7 +92,7 @@ resource "aws_security_group" "ec2" {
   }
 
   ingress {
-    description = "SSH restrito ao CIDR configurado"
+    description = "SSH restrito ao CIDR informado"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
@@ -142,14 +124,6 @@ resource "aws_security_group" "rds" {
     to_port         = 5432
     protocol        = "tcp"
     security_groups = [aws_security_group.ec2.id]
-  }
-
-  egress {
-    description = "Saida irrestrita"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
   }
 
   tags = {
