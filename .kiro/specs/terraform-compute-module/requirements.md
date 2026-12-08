@@ -109,6 +109,8 @@ This document describes the requirements for the `terraform/modules/compute` Ter
 9. THE Compute_Module SHALL require a `db_username` variable of type `string` marked `sensitive = true`.
 10. THE Compute_Module SHALL require a `db_password` variable of type `string` marked `sensitive = true`.
 11. THE Compute_Module SHALL require a `moodle_password` variable of type `string` marked `sensitive = true`.
+12. THE Compute_Module SHALL accept a `moodle_username` variable of type `string` with default value `"admin"`.
+13. THE Compute_Module SHALL accept a `moodle_site_name` variable of type `string` with default value `"Moodle Challenge"`.
 
 ---
 

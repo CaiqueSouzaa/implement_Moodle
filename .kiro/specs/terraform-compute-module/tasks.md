@@ -16,8 +16,8 @@ Implements the `terraform/modules/compute` module step by step, following the de
   - _Requirements: 1.1_
 
 - [x] 3. Declare input variables in `variables.tf`
-  - Create `terraform/modules/compute/variables.tf` with all eleven variables: `project_name` (default `"moodle"`), `instance_type` (default `"t3.medium"`), `public_subnet_id`, `ec2_security_group`, `ec2_public_key` (`sensitive = true`), `repo_url`, `rds_endpoint`, `db_name`, `db_username` (`sensitive = true`), `db_password` (`sensitive = true`), `moodle_password` (`sensitive = true`)
-  - _Requirements: 6.1–6.11, 8.1_
+  - Create `terraform/modules/compute/variables.tf` with all thirteen variables: `project_name` (default `"moodle"`), `instance_type` (default `"t3.medium"`), `public_subnet_id`, `ec2_security_group`, `ec2_public_key` (`sensitive = true`), `repo_url`, `rds_endpoint`, `db_name`, `db_username` (`sensitive = true`), `db_password` (`sensitive = true`), `moodle_password` (`sensitive = true`), `moodle_username` (default `"admin"`), `moodle_site_name` (default `"Moodle Challenge"`)
+  - _Requirements: 6.1–6.13, 8.1_
 
 - [x] 4. Create the `user_data.sh` bootstrap script
   - Create `terraform/modules/compute/user_data.sh` with `set -euo pipefail`
@@ -49,7 +49,7 @@ Implements the `terraform/modules/compute` module step by step, following the de
     - _Requirements: 2.1, 2.2_
   - [x] 5.2 Add `aws_instance.moodle`
     - Set `ami` from the AMI data source, `instance_type = var.instance_type`, `subnet_id = var.public_subnet_id`, `vpc_security_group_ids = [var.ec2_security_group]`, `key_name = aws_key_pair.moodle.key_name`, `iam_instance_profile = data.aws_iam_instance_profile.lab_role.name`
-    - Set `user_data = templatefile("${path.module}/user_data.sh", { repo_url, db_host (split), db_port (split), db_name, db_username, db_password, moodle_password })`
+    - Set `user_data = templatefile("${path.module}/user_data.sh", { repo_url, db_host (split), db_port (split), db_name, db_username, db_password, moodle_username, moodle_password, moodle_site_name })`
     - Add `root_block_device` with `volume_type = "gp3"` and `volume_size = 20`
     - Add `tags = { Name = "${var.project_name}-ec2" }`
     - _Requirements: 2.3, 3.1–3.7, 6.7_
@@ -65,10 +65,10 @@ Implements the `terraform/modules/compute` module step by step, following the de
 - [x] 8. Run final static validation
   - [x] 8.1 Run `terraform fmt -check` in `terraform/modules/compute/`
     - Confirm all `.tf` files are formatted according to the canonical Terraform style; fix any formatting issues found
-    - _Requirements: 3.1–3.7, 6.1–6.11_
+    - _Requirements: 3.1–3.7, 6.1–6.13_
   - [x] 8.2 Run `terraform validate` in `terraform/modules/compute/`
     - Confirm HCL syntax is valid, all required variables are declared, and all references resolve; fix any validation errors found
-    - _Requirements: 1.1–1.4, 2.1–2.3, 3.1–3.7, 5.1–5.11, 6.1–6.11, 7.1–7.3_
+    - _Requirements: 1.1–1.4, 2.1–2.3, 3.1–3.7, 5.1–5.11, 6.1–6.13, 7.1–7.3_
 
 ## Notes
 

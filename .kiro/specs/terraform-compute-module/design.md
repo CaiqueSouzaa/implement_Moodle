@@ -109,6 +109,8 @@ The core resource of the module. Configuration summary:
 | `db_username` | `string` | **Yes** | — | Yes |
 | `db_password` | `string` | **Yes** | — | Yes |
 | `moodle_password` | `string` | **Yes** | — | Yes |
+| `moodle_username` | `string` | No | `"admin"` | No |
+| `moodle_site_name` | `string` | No | `"Moodle Challenge"` | No |
 
 The `rds_endpoint` variable carries the value in `host:port` format as output by the `database` module. The module splits it using `split(":", var.rds_endpoint)` to pass `db_host` and `db_port` as separate `templatefile()` variables.
 
@@ -127,7 +129,7 @@ Credentials travel from the operator's local environment to the running containe
 
 1. The operator places `db_username`, `db_password`, `moodle_password`, and `ec2_public_key` in `terraform.tfvars`. Terraform marks them sensitive, suppressing their values from CLI output.
 2. The root module forwards them to the `compute` module as variable arguments.
-3. During plan/apply, `templatefile()` reads `user_data.sh` and substitutes the template placeholders `${db_host}`, `${db_port}`, `${db_name}`, `${db_username}`, `${db_password}`, `${moodle_password}`, and `${repo_url}` with their resolved values.
+3. During plan/apply, `templatefile()` reads `user_data.sh` and substitutes the template placeholders `${db_host}`, `${db_port}`, `${db_name}`, `${db_username}`, `${db_password}`, `${moodle_username}`, `${moodle_password}`, `${moodle_site_name}`, and `${repo_url}` with their resolved values.
 4. The rendered script is Base64-encoded and stored as the `user_data` attribute of `aws_instance.moodle` in Terraform state. Access to the state file should be restricted accordingly.
 5. On first boot the script writes all credentials to `/opt/moodle/docker/.env` and immediately sets file permissions to `600` (owner-read/write only).
 6. The `docker compose` invocation passes `.env` to the Moodle container via `env_file`, making the variables available inside the container without exposing them on the process command line.
