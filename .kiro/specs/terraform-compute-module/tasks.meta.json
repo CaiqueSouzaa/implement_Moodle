@@ -1,0 +1,228 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Declare the `LabInstanceProfile` data source in `main.tf`": [
+      {
+        "executionId": "2af0afbb-4a1a-4693-8925-71cba7733c80",
+        "chatSessionId": "sess_a239a2cc-4550-46ae-9891-0d6dd896cd3c",
+        "timestamp": 1796757120892
+      },
+      {
+        "executionId": "2af0afbb-4a1a-4693-8925-71cba7733c80",
+        "chatSessionId": "sess_a239a2cc-4550-46ae-9891-0d6dd896cd3c",
+        "timestamp": 1796757135817
+      }
+    ],
+    "2. Declare the Amazon Linux 2023 AMI data source in `main.tf`": [
+      {
+        "executionId": "61c558ab-0097-4ed0-b6c5-06c99d38f42b",
+        "chatSessionId": "sess_82e57bfa-1118-46ad-affc-d7f3d29404cc",
+        "timestamp": 1796757147477
+      },
+      {
+        "executionId": "61c558ab-0097-4ed0-b6c5-06c99d38f42b",
+        "chatSessionId": "sess_82e57bfa-1118-46ad-affc-d7f3d29404cc",
+        "timestamp": 1796757160112
+      }
+    ],
+    "3. Declare input variables in `variables.tf`": [
+      {
+        "executionId": "9eee5ecc-0050-4ab5-bfe3-51782014475b",
+        "chatSessionId": "sess_bdda2200-65ac-43e3-864a-c7020d779650",
+        "timestamp": 1796757169165
+      },
+      {
+        "executionId": "9eee5ecc-0050-4ab5-bfe3-51782014475b",
+        "chatSessionId": "sess_bdda2200-65ac-43e3-864a-c7020d779650",
+        "timestamp": 1796757195624
+      }
+    ],
+    "4. Create the `user_data.sh` bootstrap script": [
+      {
+        "executionId": "84e2ba10-4d42-47f3-b38d-8e91f4c9e3cb",
+        "chatSessionId": "sess_9a0f59fc-d57c-49d7-b4b8-187ce65adeed",
+        "timestamp": 1796757207318
+      },
+      {
+        "executionId": "84e2ba10-4d42-47f3-b38d-8e91f4c9e3cb",
+        "chatSessionId": "sess_9a0f59fc-d57c-49d7-b4b8-187ce65adeed",
+        "timestamp": 1796757240429
+      }
+    ],
+    "4.1 Install Docker Engine and Git": [
+      {
+        "executionId": "f8ffc771-e94b-464d-8e4b-de2f9cd31262",
+        "chatSessionId": "sess_5269f6a1-1895-4a38-ad6d-0d482830c17c",
+        "timestamp": 1796757285317
+      },
+      {
+        "executionId": "f8ffc771-e94b-464d-8e4b-de2f9cd31262",
+        "chatSessionId": "sess_5269f6a1-1895-4a38-ad6d-0d482830c17c",
+        "timestamp": 1796757296838
+      }
+    ],
+    "4.2 Install Docker Compose v2 and Buildx as CLI plugins": [
+      {
+        "executionId": "40e770a9-a0b8-47ba-8d98-f249de3d8e48",
+        "chatSessionId": "sess_b7c56d1e-d31b-4a16-b552-9c4136e62393",
+        "timestamp": 1796757308951
+      },
+      {
+        "executionId": "40e770a9-a0b8-47ba-8d98-f249de3d8e48",
+        "chatSessionId": "sess_b7c56d1e-d31b-4a16-b552-9c4136e62393",
+        "timestamp": 1796757324746
+      }
+    ],
+    "4.3 Enable and start the Docker service": [
+      {
+        "executionId": "93cb7f9e-b4c3-4bd6-8f7e-7d2c5d0dc624",
+        "chatSessionId": "sess_d273e9ce-f7c8-496a-98f2-06ed07e8618c",
+        "timestamp": 1796757335613
+      },
+      {
+        "executionId": "93cb7f9e-b4c3-4bd6-8f7e-7d2c5d0dc624",
+        "chatSessionId": "sess_d273e9ce-f7c8-496a-98f2-06ed07e8618c",
+        "timestamp": 1796757345085
+      }
+    ],
+    "4.4 Clone the application repository": [
+      {
+        "executionId": "fa6148a3-f91e-488d-b177-b02078b9965f",
+        "chatSessionId": "sess_ea513ae0-e30f-42be-99a0-2dd94870f183",
+        "timestamp": 1796757355554
+      },
+      {
+        "executionId": "fa6148a3-f91e-488d-b177-b02078b9965f",
+        "chatSessionId": "sess_ea513ae0-e30f-42be-99a0-2dd94870f183",
+        "timestamp": 1796757368122
+      }
+    ],
+    "4.5 Write the `.env` file with RDS credentials and Moodle admin password": [
+      {
+        "executionId": "5b848f3c-9e4a-426b-9028-1e7df73a4eba",
+        "chatSessionId": "sess_937f8f75-e1c4-4a40-94ee-2b67192cef0e",
+        "timestamp": 1796757377037
+      },
+      {
+        "executionId": "5b848f3c-9e4a-426b-9028-1e7df73a4eba",
+        "chatSessionId": "sess_937f8f75-e1c4-4a40-94ee-2b67192cef0e",
+        "timestamp": 1796757395060
+      }
+    ],
+    "4.6 Retrieve the public DNS via IMDSv2 and append `MOODLE_WWWROOT`": [
+      {
+        "executionId": "af3054dc-2f94-4fcb-90b0-410d0813e38b",
+        "chatSessionId": "sess_03e391a2-e5c1-420e-b27f-42520347bb13",
+        "timestamp": 1796757411109
+      },
+      {
+        "executionId": "af3054dc-2f94-4fcb-90b0-410d0813e38b",
+        "chatSessionId": "sess_03e391a2-e5c1-420e-b27f-42520347bb13",
+        "timestamp": 1796757425485
+      }
+    ],
+    "4.7 Write `docker-compose.prod.yml` and start Moodle": [
+      {
+        "executionId": "101865a2-03dd-4d5c-ac2a-ed673cfa92bf",
+        "chatSessionId": "sess_30bbf71f-3bf0-4b75-bca8-404e9e30a6dc",
+        "timestamp": 1796757438980
+      },
+      {
+        "executionId": "101865a2-03dd-4d5c-ac2a-ed673cfa92bf",
+        "chatSessionId": "sess_30bbf71f-3bf0-4b75-bca8-404e9e30a6dc",
+        "timestamp": 1796757451842
+      }
+    ],
+    "5.1 Add `aws_key_pair.moodle`": [
+      {
+        "executionId": "b3d6f1b8-5e1b-4be6-a499-c69a458dc0ad",
+        "chatSessionId": "sess_71f217e1-be02-4a44-b658-0c34c7935bdf",
+        "timestamp": 1796757473610
+      },
+      {
+        "executionId": "b3d6f1b8-5e1b-4be6-a499-c69a458dc0ad",
+        "chatSessionId": "sess_71f217e1-be02-4a44-b658-0c34c7935bdf",
+        "timestamp": 1796757484936
+      }
+    ],
+    "5.2 Add `aws_instance.moodle`": [
+      {
+        "executionId": "b3d6f1b8-5e1b-4be6-a499-c69a458dc0ad",
+        "chatSessionId": "sess_71f217e1-be02-4a44-b658-0c34c7935bdf",
+        "timestamp": 1796757486782
+      },
+      {
+        "executionId": "b3d6f1b8-5e1b-4be6-a499-c69a458dc0ad",
+        "chatSessionId": "sess_71f217e1-be02-4a44-b658-0c34c7935bdf",
+        "timestamp": 1796757500559
+      }
+    ],
+    "5. Declare `aws_key_pair.moodle` and `aws_instance.moodle` in `main.tf`": [
+      {
+        "executionId": "b3d6f1b8-5e1b-4be6-a499-c69a458dc0ad",
+        "chatSessionId": "sess_71f217e1-be02-4a44-b658-0c34c7935bdf",
+        "timestamp": 1796757500637
+      }
+    ],
+    "6. Declare outputs in `outputs.tf`": [
+      {
+        "executionId": "b17478d9-bafe-48cd-8cfc-1e8b9228742e",
+        "chatSessionId": "sess_d685d86c-8288-4965-b156-0f2097c91f94",
+        "timestamp": 1796757509763
+      },
+      {
+        "executionId": "b17478d9-bafe-48cd-8cfc-1e8b9228742e",
+        "chatSessionId": "sess_d685d86c-8288-4965-b156-0f2097c91f94",
+        "timestamp": 1796757821371
+      }
+    ],
+    "7. Checkpoint — verify static analysis passes": [
+      {
+        "executionId": "b0d3460c-bf7a-4cfa-8f74-5dc794693bc5",
+        "chatSessionId": "sess_6d04f4b0-f7b1-4731-a8b9-fb18f02ad15b",
+        "timestamp": 1796757882391
+      },
+      {
+        "executionId": "b0d3460c-bf7a-4cfa-8f74-5dc794693bc5",
+        "chatSessionId": "sess_6d04f4b0-f7b1-4731-a8b9-fb18f02ad15b",
+        "timestamp": 1796757962364
+      }
+    ],
+    "8. Run final static validation": [
+      {
+        "executionId": "88348bbf-a84b-4976-a5af-af42786889a0",
+        "chatSessionId": "sess_57f8bc75-e188-47c6-a44c-0e9472c93f1b",
+        "timestamp": 1796757979787
+      },
+      {
+        "executionId": "88348bbf-a84b-4976-a5af-af42786889a0",
+        "chatSessionId": "sess_57f8bc75-e188-47c6-a44c-0e9472c93f1b",
+        "timestamp": 1796758006984
+      }
+    ],
+    "8.1 Run `terraform fmt -check` in `terraform/modules/compute/`": [
+      {
+        "executionId": "58b7e6cd-d368-46e1-858f-bfda444eb28e",
+        "chatSessionId": "sess_d514cacb-95ef-404e-b374-00487062a9c6",
+        "timestamp": 1796758114354
+      },
+      {
+        "executionId": "58b7e6cd-d368-46e1-858f-bfda444eb28e",
+        "chatSessionId": "sess_d514cacb-95ef-404e-b374-00487062a9c6",
+        "timestamp": 1796758125902
+      }
+    ],
+    "8.2 Run `terraform validate` in `terraform/modules/compute/`": [
+      {
+        "executionId": "68e55ef5-a8f6-4fbc-9747-2be00eba8d17",
+        "chatSessionId": "sess_ccf5b913-2a95-49d5-a1ad-26f469f8c0d7",
+        "timestamp": 1796758132211
+      },
+      {
+        "executionId": "68e55ef5-a8f6-4fbc-9747-2be00eba8d17",
+        "chatSessionId": "sess_ccf5b913-2a95-49d5-a1ad-26f469f8c0d7",
+        "timestamp": 1796758173658
+      }
+    ]
+  }
+}
