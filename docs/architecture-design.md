@@ -14,7 +14,7 @@ As decisões de alto nível foram: separar o código em três módulos (`network
 
 ![Diagrama de arquitetura da solução](img/diagrama-arquitetura.png)
 
-O acesso segue o fluxo **Internet → Internet Gateway → route table pública → EC2 (Moodle em Docker) → RDS PostgreSQL**. A subnet privada 2 (`us-east-1b`) existe para cumprir a exigência do `aws_db_subnet_group` de duas AZs; a instância RDS fica na subnet privada 1 (`us-east-1a`).
+O acesso segue o fluxo **Internet → Internet Gateway → route table pública → EC2 (Moodle em Docker) → RDS PostgreSQL**. A subnet privada 2 (`us-east-1b`) existe para cumprir a exigência do `aws_db_subnet_group` de duas AZs. Como o RDS é Single-AZ e o módulo `database` não fixa `availability_zone`, a AWS escolhe em qual das duas subnets privadas cria a instância; o diagrama a mostra na subnet privada 1 (`us-east-1a`) apenas como representação.
 
 ## Decisões de Design
 
@@ -44,8 +44,8 @@ VPC `moodle-vpc` com CIDR `10.0.0.0/16`, na região `us-east-1`, com `enable_dns
 | Nome | Tipo | CIDR | AZ | Recurso |
 |---|---|---|---|---|
 | `moodle-public-subnet` | Pública (`map_public_ip_on_launch = true`) | `10.0.1.0/24` | `us-east-1a` | Instância EC2 |
-| `moodle-private-subnet-1` | Privada | `10.0.2.0/24` | `us-east-1a` | Instância RDS |
-| `moodle-private-subnet-2` | Privada | `10.0.3.0/24` | `us-east-1b` | Nenhum (segunda AZ do DB subnet group) |
+| `moodle-private-subnet-1` | Privada | `10.0.2.0/24` | `us-east-1a` | DB subnet group (a AWS escolhe uma das duas para o RDS) |
+| `moodle-private-subnet-2` | Privada | `10.0.3.0/24` | `us-east-1b` | DB subnet group (a AWS escolhe uma das duas para o RDS) |
 
 ### Internet Gateway e Route Table
 
